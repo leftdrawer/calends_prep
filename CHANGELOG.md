@@ -3,6 +3,13 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-11-29 — 성주맞이에 좁은 신당 간소 차림·택일 선호 표시
+
+- 무엇: 성주맞이 화면에 "좁은 신당 간소 차림" 카드(꼭 올릴 것·시루 크기·줄여서 올릴 것·더하지 않을 것·터주/조왕/대문 몫·놓는 자리, 만연당 법도 메모)를 더했다. 택일 후보 가운데 인·묘·진일에는 "은호당이 즐겨 잡는 날", 사일에는 "뱀날 · 은호당은 보통 뺌" 표시를 붙였다(후보 수·저장 방식은 그대로).
+- 출처: 만연당 카페 176·195·149, 국립민속박물관 한국민속대백과사전 상달고사(4168)·성주고사(2379)·성주상(2382).
+- 관련 파일: `rituals.js`, `app.js`, `tests/browser_test.py`, `docs/domain-sangbogi.md`, `docs/ritual-sources.md`, `docs/HISTORY.md`, `CHANGELOG.md`
+- 작업자: Grok Bot (백업: `C:\AI Projects\calends_prep_backup_20261129_seongju\`)
+
 ## 2026-11-28 — 챙긴 수 굴림·품목 창 자리 잡기 (eunho-fx-plus)
 
 - 무엇: 하나 챙길 때마다 진행 칸의 챙긴 수(`#done`)가 아래에서 굴러 올라온다(EasyUI Animated Number Morph). 품목을 눌러 여는 아래 창(`#sheet`)은 올라오며 0.94→1.02→1로 살짝 넘쳤다가 자리 잡고 바탕은 스며든다(EasyUI SettleModal). 기록·암호·저장 로직은 그대로.

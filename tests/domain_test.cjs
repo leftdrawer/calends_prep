@@ -80,7 +80,8 @@ assert.equal(run('isPartialRitual()'), false);
 assert.equal(run('ritualCheckItems("seongju").length'), 10);
 assert.equal(run('ritualCheckItems("seongju","steps").length'), 6);
 assert.equal(run('getRitualGuide().title'), '성주맞이 · 시월 상달의 성주 고사');
-assert.equal(run('getRitualGuide().sections.map(s=>s.id).join(",")'), 'date,hours,sang,order,yebeop');
+assert.equal(run('getRitualGuide().sections.map(s=>s.id).join(",")'), 'date,hours,sang,small,order,yebeop');
+assert.equal(run('getRitualGuide().sections.find(s=>s.id==="small").rows.length'), 6);
 assert.equal(run('getRitualGuide().sections.find(s=>s.id==="yebeop").list.length'), 4);
 assert.equal(run('getRitualGuide().sections.find(s=>s.id==="order").groups.length'), 2);
 assert.equal(run('dayGanjiName("2026-11-16")'), '갑오일');
@@ -92,7 +93,10 @@ assert.equal(run('dayGanjiName("2026-12-10")'), '무오일');
 assert.equal(run('seongjuPickCandidates({0:"2026-12-01",2:12,3:false,4:20}).filter(c=>c.best).map(c=>c.date).join(",")'),
   '2026-12-10');
 assert.equal(run('seongjuPickCandidates(LUNAR[idx]).filter(c=>c.avoid).map(c=>c.date).join(",")'),
-  '2026-11-28');
+  '2026-11-27,2026-11-28');
+assert.equal(run('seongjuPickCandidates(LUNAR[idx]).filter(c=>c.labels.some(l=>l.startsWith("인·묘·진일"))).map(c=>c.date).join(",")'),
+  '2026-12-07,2026-12-08');
+assert.equal(run('seongjuPickCandidates(LUNAR[idx]).find(c=>c.date==="2026-11-27").labels.join(",")'), '손 없는 날,뱀날 · 은호당은 보통 뺌');
 assert.equal(run('seongjuPickCandidates(LUNAR[idx]).find(c=>c.date==="2026-11-16").labels.join(",")'), '말날 · 갑오일');
 assert.equal(run('seongjuPickCandidates(LUNAR[idx]).find(c=>c.date==="2026-11-27").lunarDay'), 19);
 assert.equal(run('seongjuPickCandidates(LUNAR.find(e=>e[1]===2028&&e[2]===5&&e[3])).length'), 0);

@@ -1608,6 +1608,25 @@ class BrowserRegression(unittest.TestCase):
         self.assertEqual(fixture.writes, [])
         self.assert_no_overflow(page)
 
+    def test_seongju_small_shrine_setup_and_preferred_days(self):
+        page, fixture = self.open_page(width=390, height=844)
+        self.login(page, '어머니')
+        self.open_event(page, 'seongju', 10)
+        small = page.locator('#ritual-section-small')
+        expect(small).to_be_visible()
+        expect(small.locator('dt')).to_have_text(['꼭 올릴 것', '시루 크기', '줄여서 올릴 것', '더하지 않을 것', '터주·조왕·대문 몫', '놓는 자리'])
+        expect(small).to_contain_text('마른 북어 한 마리')
+        expect(small).to_contain_text('컵라면 용기보다 크면')
+        expect(small).to_contain_text('57세 대성주')
+        expect(small.locator('[role=checkbox]')).to_have_count(0)
+        card = page.locator('#ritual-pick-card')
+        expect(card.locator('.pickline .pw')).to_have_count(10)
+        self.assertIn('은호당이 즐겨 잡는 날', card.locator('.pickline').nth(8).text_content())
+        self.assertIn('은호당이 즐겨 잡는 날', card.locator('.pickline').nth(9).text_content())
+        self.assertIn('뱀날 · 은호당은 보통 뺌', card.locator('.pickline').nth(5).text_content())
+        self.assertEqual(fixture.writes, [])
+        self.assert_no_overflow(page)
+
     def test_seongju_pick_candidates_follow_lunar_rules_and_save_only_when_pressed(self):
         page, fixture = self.open_page(width=390, height=844)
         self.login(page)

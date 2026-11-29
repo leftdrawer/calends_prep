@@ -186,6 +186,7 @@ function allRitualCheckItems(eventId){
   return ['',...(RITUAL_LIBRARY.events[eventId]?.choices||[]).map(option=>option.id)].flatMap(option=>ritualCheckItems(eventId,'checklist',option).concat(ritualCheckItems(eventId,'steps',option)));
 }
 /* 성주맞이 택일 후보: 손 없는 날(음력 9·10·19·20·29·30일)과 말날(午)·돼지날(亥)만 셈합니다.
+   후보 가운데 인·묘·진일은 은호당이 즐겨 잡는 날로, 사일(뱀날)은 보통 빼는 날로 표시만 덧붙입니다.
    생기복덕은 집안 식구의 생년·생월이 필요하므로 앱이 정하지 않습니다. */
 const SON_EOPNEUN_LUNAR_DAYS=[9,10,19,20,29,30];
 function seongjuPickCandidates(e){
@@ -197,7 +198,9 @@ function seongjuPickCandidates(e){
     if(branch==='오')labels.push(stem==='무'?'말날 · 무오일 으뜸':stem==='병'?'말날 · 병오일 피함':'말날 · '+stem+'오일');
     if(branch==='해')labels.push('돼지날 · '+stem+'해일');
     if(!labels.length)continue;
-    out.push({date,lunarDay,ganji:stem+branch,labels,best:branch==='오'&&stem==='무',avoid:branch==='오'&&stem==='병'});
+    if('인묘진'.includes(branch))labels.push('인·묘·진일 · 은호당이 즐겨 잡는 날');
+    if(branch==='사')labels.push('뱀날 · 은호당은 보통 뺌');
+    out.push({date,lunarDay,ganji:stem+branch,labels,best:branch==='오'&&stem==='무',avoid:(branch==='오'&&stem==='병')||branch==='사'});
   }
   return out;
 }
