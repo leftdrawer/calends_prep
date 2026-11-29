@@ -9,6 +9,7 @@
 - 출처: 만연당 카페 176·195·149, 국립민속박물관 한국민속대백과사전 상달고사(4168)·성주고사(2379)·성주상(2382).
 - 관련 파일: `rituals.js`, `app.js`, `tests/browser_test.py`, `docs/domain-sangbogi.md`, `docs/ritual-sources.md`, `docs/HISTORY.md`, `CHANGELOG.md`
 - 작업자: Grok Bot (백업: `C:\AI Projects\calends_prep_backup_20261129_seongju\`)
+- 배포: 2026-11-30 01:18 KST `d4a5698` 푸시, GitHub Pages 배포 성공·운영 반영 확인.
 
 ## 2026-11-28 — 챙긴 수 굴림·품목 창 자리 잡기 (eunho-fx-plus)
 
