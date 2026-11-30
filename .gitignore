@@ -15,6 +15,12 @@ _downloaded/
 __pycache__/
 *.pyc
 
+# 시각 회귀 도구. 기준 이미지는 tests/visual/baselines 에 둔다.
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+
 # 아이콘 교체 전 로컬 백업 (저장소에 올리지 않음)
 assets/_icon_backup/
 

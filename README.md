@@ -82,7 +82,10 @@ Python Playwright와 Chromium이 설치된 환경에서 실행합니다.
 ```sh
 python3 tests/theme_toggle_test.py
 python3 tests/browser_test.py
+npm run test:visual
 ```
+
+`npm run test:visual`은 휴대폰·태블릿 너비의 기준 화면 이미지를 비교합니다. 기준 이미지는 Playwright 1.65.1 Linux Chromium용이며, 다시 찍을 때는 같은 버전 이미지에서 `npm run test:visual:update`를 실행합니다.
 
 스위치 검사는 원본 프레임·WebGL2·크롭·포인터·키보드·끌기와 테마 저장 동기화를 확인합니다. 전체 앱 검사는 별도 로컬 서버를 시작하고 Supabase 요청을 모두 테스트 응답으로 처리합니다.
 실제 데이터나 이메일 인증 API에 읽기·쓰기 요청을 보내지 않습니다.

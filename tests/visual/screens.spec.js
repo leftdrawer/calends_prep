@@ -1,0 +1,175 @@
+import { test, expect } from '@playwright/test';
+
+const SUPABASE_HOST = 'nfrubhmtyqvecckvzmxi.supabase.co';
+const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net']);
+const FROZEN_NOW = Date.parse('2026-11-16T03:00:00.000Z');
+const MASK = '#f0f0f7';
+
+function stamp(fields) {
+  return { by: '은호당', at: '2026-10-01T03:00:00.000Z', ...fields };
+}
+
+const RECORDS = {
+  'sangbogi:cycle:2026-10': JSON.stringify({
+    bought: { baek: stamp({ on: true }) },
+    mode: { baek: stamp({ state: 'buy' }) },
+    stock: {},
+    part: {},
+    memo: {},
+    shop: {
+      baek: stamp({ name: '가족구입처', other: true }),
+      g_ssal: stamp({ name: '홍보살', gift: true }),
+    },
+    list: {
+      g_etc: stamp({ items: [{ name: '국화', who: '김보살' }] }),
+    },
+    done: {},
+    hist: [
+      { k: 'shop/g_ssal', from: '없음', to: '홍보살', by: '은호당', at: '2026-10-01T03:00:00.000Z' },
+    ],
+  }),
+};
+
+async function installApp(page) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.addInitScript((now) => {
+    class FrozenDate extends Date {
+      constructor(...args) {
+        if (args.length === 0) super(now);
+        else super(...args);
+      }
+      static now() { return now; }
+    }
+    window.Date = FrozenDate;
+    const originalInterval = window.setInterval;
+    window.setInterval = (fn, ms, ...rest) => (ms === 12000 ? 0 : originalInterval(fn, ms, ...rest));
+    try { localStorage.setItem('sangbogi:theme', 'light'); } catch (err) {}
+  }, FROZEN_NOW);
+
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:' || url.protocol === 'blob:') {
+      await route.continue();
+      return;
+    }
+    if (FONT_HOSTS.has(url.hostname)) {
+      await route.continue();
+      return;
+    }
+    if (url.hostname !== SUPABASE_HOST || url.pathname !== '/rest/v1/sangbogi') {
+      await route.abort('blockedbyclient');
+      return;
+    }
+    if (request.method() === 'GET') {
+      const key = url.searchParams.get('key') || '';
+      let rows = [];
+      if (key.startsWith('eq.')) {
+        const id = key.slice(3);
+        if (RECORDS[id]) rows = [{ value: RECORDS[id] }];
+      } else if (key.startsWith('like.')) {
+        const prefix = key.slice(5).replace(/\*$/, '');
+        rows = Object.keys(RECORDS).filter((id) => id.startsWith(prefix)).map((id) => ({ key: id }));
+      }
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
+      return;
+    }
+    if (request.method() === 'POST') {
+      await route.fulfill({ status: 201, contentType: 'application/json', body: '' });
+      return;
+    }
+    await route.abort('blockedbyclient');
+  });
+  return errors;
+}
+
+async function settle(page, fonts = ['Figtree', 'Pretendard']) {
+  await page.evaluate(async (required) => {
+    if (document.fonts) await document.fonts.ready;
+    await Promise.all([...document.images].map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {}))));
+    const families = [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family);
+    const missing = required.filter((name) => !families.some((family) => family.replace(/["']/g, '').includes(name)));
+    if (missing.length) throw new Error('글꼴이 준비되지 않았습니다: ' + missing.join(', ') + ' / 불러온 글꼴: ' + families.join(', '));
+  }, fonts);
+}
+
+async function freezeMotion(page) {
+  await page.addStyleTag({
+    content: '.fx-beam-wrap,.fx-light,.fx-orb,.fx-metal-sheen{display:none!important}',
+  });
+}
+
+async function shoot(page, name, options = {}) {
+  await freezeMotion(page);
+  await settle(page);
+  await expect(page).toHaveScreenshot(name, {
+    fullPage: true,
+    mask: [page.locator('.theme-slot')],
+    maskColor: MASK,
+    ...options,
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  page._visualErrors = await installApp(page);
+});
+
+test.afterEach(async ({ page }) => {
+  expect(page._visualErrors, page._visualErrors.join('\n')).toEqual([]);
+});
+
+test('입구', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#othername')).toBeVisible();
+  await expect(page.locator('#gate')).toBeVisible();
+  await shoot(page, 'gate.png');
+});
+
+test('암호', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('button[data-name="은호당"]').click();
+  await expect(page.locator('#lockpane')).toBeVisible();
+  await expect(page.locator('#locktitle')).toHaveText('은호당으로 들어가기');
+  await expect(page.locator('#familycode')).toHaveValue('');
+  await shoot(page, 'lock.png');
+});
+
+test('초하루 준비', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('button[data-name="은호당"]').click();
+  await page.locator('#familycode').fill('102938');
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#mename')).toHaveText('은호당');
+  await expect(page.locator('#title')).toContainText('초하루');
+  await expect(page.locator('#title')).not.toHaveText('불러오는 중');
+  await shoot(page, 'family-first-day.png');
+});
+
+test('손님 예물', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('button[data-name="은호당"]').click();
+  await page.locator('#familycode').fill('102938');
+  await expect(page.locator('#app')).toBeVisible();
+  await page.locator('#changeme').click();
+  await page.locator('#othername').fill('김보살');
+  await page.locator('#otherbtn').click();
+  await expect(page.locator('#guestbadge')).toBeVisible();
+  await expect(page.locator('#family-prep')).toBeHidden();
+  await expect(page.locator('#title')).not.toHaveText('불러오는 중');
+  await shoot(page, 'guest.png');
+});
+
+test('합동지방', async ({ page }) => {
+  await page.goto('/jibang.html');
+  await expect(page.locator('#jibang')).toBeVisible();
+  await expect(page.locator('#controls')).toBeVisible();
+  await page.locator('#jibang').evaluate((img) => img.decode());
+  await freezeMotion(page);
+  await settle(page, ['Figtree']);
+  await expect(page).toHaveScreenshot('jibang.png', {
+    fullPage: false,
+    animations: 'disabled',
+    caret: 'hide',
+  });
+});
