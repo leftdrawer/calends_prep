@@ -143,12 +143,13 @@ assert.equal(run('ritualCheckItems("seongju","steps")[0].name'), '정심경 → 
 assert.equal(run('ritualCheckItems("seongju","steps")[0].note'), '은호당이 읽는 경문은 정심경과 부정경입니다.');
 assert.equal(run('ritualCheckItems("seongju","steps")[4].name'), '길대신장축원 → 건립축원');
 assert.equal(run('getRitualGuide().notes.some(note=>note.includes("세 경문"))'), false);
-assert.equal(run('RITUAL_LIBRARY.events.chilseok.checklist[0][2].includes("모듬밥")'), true);
+assert.equal(run('RITUAL_LIBRARY.events.chilseok.checklist[0][2].includes("모둠밥")'), true);
+assert.equal(run('RITUAL_LIBRARY.events.chuseok.checklist.some(item=>item.join(" ").includes("모둠밥"))'), true);
 assert.equal(run('nameOfKey("part/ritual-seongju-fruit")'), '제철 삼색과일 · 재료');
 const allIds = run('Object.keys(RITUAL_LIBRARY.events).flatMap(id=>allRitualCheckItems(id).map(item=>item.id))');
 assert.equal(new Set(allIds).size, allIds.length);
 assert.equal(run('Object.values(RITUAL_LIBRARY.events).every(plan=>plan.sources.every(id=>!!RITUAL_LIBRARY.sources[id]))'), true);
-const forbiddenRitualMarks = ['태을보신경', '태을보신', '걻립', '걸립축원'];
+const forbiddenRitualMarks = ['태을보신경', '태을보신', '걻립', '걸립축원', '모듬'];
 const ritualScanSkip = new Set(['.git', 'node_modules', 'vendor', 'baselines']);
 const ritualScanHits = [];
 (function scanRitualText(dir) {

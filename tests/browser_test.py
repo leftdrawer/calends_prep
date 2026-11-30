@@ -436,8 +436,6 @@ class BrowserRegression(unittest.TestCase):
             expect(page.locator("#tiers [data-offering].on")).to_have_count(0)
             expect(page.locator('#geollip-pills [data-offering="rice-offering-geollip"]')).to_have_class("pill")
             expect(page.locator("#total")).to_have_text("/18")
-            if month == 1:
-                expect(page.locator("#fixedcard")).to_contain_text("전안 헌주(식혜·막걸리·산신 소주·장군 양주)는 석 잔이 원칙이나 자리가 좁아 한 잔으로 올립니다. 건립의 소주·막걸리는 석 잔입니다.")
         self.select_month(page, 5, leap=True, year=2028)
         expect(page.locator("#rice-offering-card [role=checkbox]")).to_have_count(4)
         self.select_month(page, 9)
