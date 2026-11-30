@@ -11,7 +11,7 @@
 
 기준은 **Astryx Stone 0.7.16**이며, 프로젝트의 `DESIGN.md`에서 선택 이유와 화면별 결정을 확인한다. Apple 휴먼 인터페이스 가이드라인(HIG)은 Astryx가 정하지 않는 접근성·동작·반응형 동작의 보조 기준이다. 이전 Mastercard 계열 `DESIGN.md`는 역사적 참고 자료일 뿐 현재 스타일 기준이 아니다.
 
-- 색: Astryx의 `--color-*`와 `--color-background-*`를 직접 사용한다. 기존 `--ink`, `--page`, `--card`, `--brass-*`, `--cinnabar-*`는 기존 화면의 의미를 보존하는 별칭이며, 색 값은 테마 토큰에 연결한다. 경고·구매 표시는 계속 빨강 계열(`--cinnabar-*`)로 의미를 유지한다. 밝기 전환은 기존 `sangbogi:theme` 저장값을 따른다.
+- 색: Astryx의 `--color-*`와 `--color-background-*`를 직접 사용한다. 기존 `--ink`, `--page`, `--card`, `--brass-*`, `--cinnabar-*`는 기존 화면의 의미를 보존하는 별칭이며, 색 값은 테마 토큰에 연결한다. 경고·구매 표시는 계속 빨강 계열(`--cinnabar-*`)로 의미를 유지한다. 밝기는 기기의 `prefers-color-scheme`을 따른다. 저장된 `sangbogi:theme`은 읽지 않고 지운다.
 - 모양: Astryx의 `--radius-*`, `--shadow-*`를 기준으로 카드·시트·버튼을 구성한다. 위 막대의 유리 효과는 기존 HIG 보조 스타일을 유지한다.
 - 글자: `--font-family-*`와 `--text-*` 단계에 맞추고, 한국어 폴백(`Pretendard`, `Apple SD Gothic Neo`, `Noto Sans KR`)을 테마 글꼴 뒤에 둔다. 한글이 어절 중간에서 끊기지 않도록 `word-break: keep-all`을 유지한다.
 - 누르는 곳은 44px 이상, 포커스 링은 3px 이상이며 `--color-info` 같은 의미 토큰을 쓴다. `prefers-reduced-motion`·`prefers-reduced-transparency`, 라이트·다크 모드, 안전 영역과 360px 화면을 확인한다.
