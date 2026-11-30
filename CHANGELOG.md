@@ -3,6 +3,11 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-11-30 — 성주맞이 고사는 초하루를 대신하지 않음
+
+- 무엇: 성주맞이 고사를 초하루 대체 후보·승인 버튼·저장 수락에서 뺐다. 같은 달 초하루와 성주맞이는 날짜·차림·체크가 따로인 기록으로 함께 남는다. 저장돼 있던 `approvedEvent: seongju`는 지우지 않고, 그 달 초하루만 자기 기록으로 다시 보여 준다.
+- 관련 파일: `app.js`, `rituals.js`, `tests/domain_test.cjs`, `tests/browser_test.py`, `tests/visual/baselines/`, `docs/domain-sangbogi.md`, `docs/HISTORY.md`, `.kiro/steering/`
+
 ## 2026-11-30 — 주요 화면 시각 회귀
 
 - 무엇: 입구·암호·초하루 준비·손님 예물·합동지방을 휴대폰(390)과 태블릿(834) 너비로 찍어 기준 이미지와 비교한다. GitHub Actions `visual` 워크플로가 `ubuntu-latest`의 Playwright 1.65.1 Chromium에서 실행한다.

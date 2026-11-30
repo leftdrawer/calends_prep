@@ -1,6 +1,16 @@
 # 작업 이력 (HISTORY)
 
 
+## 2026-11-30 — 성주맞이 고사는 초하루와 별개
+
+- 사용자 지시: "성주맞이 고사는 초하루랑 대체가 안 되지. 완전히 별개지."
+- 이전: 성주맞이는 시월의 별도 탭·`sangbogi:event:<연>-10:seongju`·택일(`sangbogi:picked`)·준비 10항목으로 이미 있었으나, 날짜를 정하면 은호당 화면에 ‘이번 달 초하루를 성주맞이 고사로 대신하기’가 나왔다. 저장되면 `sangbogi:calendar:<연>-10`의 `approvedEvent: seongju`가 그 달 초하루 완료 버튼을 가렸다.
+- 변경: `FIRST_DAY_NEVER_SUBSTITUTED_BY`에 `seongju`만 두고 `substitutesFor`·승인 버튼·`saveMonthPlan`에서 뺐다. `substituteFor`는 그 승인 값을 대체가 아닌 것으로 보아 초하루 기록(`sangbogi:cycle:<연>-10`)을 다시 보여 준다. 캘린더 키·성주맞이 키·택일은 지우거나 덮어쓰지 않는다. 다른 명절의 대체 승인은 그대로다.
+- 왜: 은호당이 성주맞이 고사와 초하루는 서로 대신할 수 없는 별개 행사라고 정했다.
+- 검증: `node tests/domain_test.cjs` 통과. `python3 tests/browser_test.py` 58개 통과(새 시험 `test_seongju_never_replaces_first_day_and_keeps_both_records` 포함). Playwright 1.65.1로 시월 초하루 화면 기준 이미지를 휴대폰·태블릿에서 다시 찍음. 외부 API는 합성 응답. 실데이터 쓰기 없음.
+- 남은 사항: 시루 크기·북어 마릿수 등 14절의 미정은 그대로다. 밝기 전환은 이 변경에서 건드리지 않았다.
+- 관련 파일: `app.js`, `rituals.js`, `tests/domain_test.cjs`, `tests/browser_test.py`, `tests/visual/baselines/`, `docs/domain-sangbogi.md`, `README.md`, `.kiro/steering/product.md`, `.kiro/steering/structure.md`, `.kiro/steering/tech.md`, `CHANGELOG.md`
+
 ## 2026-11-30 — 주요 화면의 시각 회귀 기준
 
 - 사용자 지시: Playwright로 주요 화면의 기준 스크린샷을 휴대폰·태블릿 너비에서 찍고 GitHub Actions에서 비교한다. 머지하지 않는다.

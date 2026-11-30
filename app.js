@@ -29,7 +29,9 @@
 
 /* 초하루와 명절은 별개의 상입니다. 명절이 있어도 초하루를 자동 생략하지
    않으며, 은호당이 해당 달·명절·날짜를 명시적으로 승인한 경우만 대신합니다.
-   id는 저장 키에 쓰이므로 이름을 바꾸더라도 유지합니다. */
+   성주맞이 고사(seongju)는 그 예외입니다. 초하루를 대신할 수 없고, 같은 달
+   초하루와 날짜·차림·체크를 함께 둡니다. id는 저장 키에 쓰이므로 이름을
+   바꾸더라도 유지합니다. */
 const HOLIDAYS = [
   {id:'daeboreum', month:1, day:15, name:'정월대보름'},
   {id:'hongsumagi', month:1,  name:'홍수맥이',        pick:true},
@@ -206,11 +208,17 @@ function seongjuPickCandidates(e){
 }
 function isJungyang(){return getSelectedEvent().id==='jungyang';}
 function isEventConfigured(){return !!getSelectedEvent().configured;}
-function substitutesFor(e){return holidaysFor(e);}
+/* 성주맞이 고사는 초하루 대체가 되지 않습니다. 저장된 승인에 이 id가
+   있어도 그 달 초하루는 자기 기록으로 보여 주고, 저장 값은 지우지 않습니다. */
+const FIRST_DAY_NEVER_SUBSTITUTED_BY = new Set(['seongju']);
+function maySubstituteFirstDay(event){
+  return !!(event && event.id && event.id!=='first' && !FIRST_DAY_NEVER_SUBSTITUTED_BY.has(event.id));
+}
+function substitutesFor(e){return holidaysFor(e).filter(maySubstituteFirstDay);}
 function substituteFor(e){
   const plan=MONTH_PLANS[cycleKey(e)];
-  if(!plan||!plan.approvedEvent) return null;
-  return holidaysFor(e).find(x=>x.id===plan.approvedEvent&&x.date&&x.date===plan.approvedDate)||null;
+  if(!plan||!plan.approvedEvent||FIRST_DAY_NEVER_SUBSTITUTED_BY.has(plan.approvedEvent)) return null;
+  return substitutesFor(e).find(x=>x.id===plan.approvedEvent&&x.date&&x.date===plan.approvedDate)||null;
 }
 function sangDate(e){return getSelectedEvent(e).date;}
 function fmtK(iso){const [y,m,d]=iso.split('-').map(Number);
@@ -604,7 +612,7 @@ async function savePickedDate(e,event,value){
 async function saveMonthPlan(e,event){
   const code=cycleKey(e);
   if(!isAdmin()||PICKED_SAVING||MONTH_PLAN_SAVING.has(code)||!MONTH_PLAN_LOADED.has(code)) return;
-  if(event&&(!event.date||!holidaysFor(e).some(x=>x.id===event.id&&x.date===event.date))) return;
+  if(event&&(!maySubstituteFirstDay(event)||!event.date||!substitutesFor(e).some(x=>x.id===event.id&&x.date===event.date))) return;
   MONTH_PLAN_REVISION[code]=(MONTH_PLAN_REVISION[code]||0)+1;
   MONTH_PLAN_SAVING.add(code); render();
   const next={version:1,approvedEvent:event?event.id:null,approvedDate:event?event.date:null,
@@ -616,11 +624,16 @@ async function saveMonthPlan(e,event){
   }catch(err){setStatus('승인을 저장하지 못했습니다. 현재 일정은 그대로입니다.');}
   finally{MONTH_PLAN_SAVING.delete(code); render();}
 }
-/* 받침에 따라 '로'와 '으로'를 고릅니다. 행사 이름 뒤에 붙는 조사입니다. */
+/* 받침에 따라 '로'와 '으로', '은'과 '는'을 고릅니다. 행사 이름 뒤에 붙는 조사입니다. */
 function roParticle(word){
   const text=String(word||''),last=text.charCodeAt(text.length-1);
   if(!(last>=0xAC00&&last<=0xD7A3))return '으로';
   return (last-0xAC00)%28?'으로':'로';
+}
+function topicParticle(word){
+  const text=String(word||''),last=text.charCodeAt(text.length-1);
+  if(!(last>=0xAC00&&last<=0xD7A3))return '는';
+  return (last-0xAC00)%28?'은':'는';
 }
 function renderEventPlan(){
   const e=LUNAR[idx],event=getSelectedEvent(),replacement=substituteFor(e),code=cycleKey(e);
@@ -655,8 +668,11 @@ function renderEventPlan(){
   if(!canWrite()){el.hidden=event.configured;return;}
   const status=document.createElement('p'); status.className='plan-status';
   const loaded=MONTH_PLAN_LOADED.has(code), saving=MONTH_PLAN_SAVING.has(code);
+  const separate=holidaysFor(e).filter(x=>!maySubstituteFirstDay(x));
   if(!loaded) status.textContent='초하루 대체 승인 상태를 불러오는 중입니다.';
   else if(replacement) status.textContent='이번 달은 '+replacement.name+'으로 초하루를 대신합니다. 초하루의 기존 기록은 그대로 남습니다.';
+  else if(event.id!=='first'&&!maySubstituteFirstDay(event)) status.textContent=event.name+topicParticle(event.name)+' 초하루와 완전히 별개입니다. 이 행사로 이번 달 초하루를 대신하지 않으며, 날짜와 차림은 따로 둡니다.';
+  else if(event.id==='first'&&separate.length&&!substitutesFor(e).length) status.textContent='이번 달 초하루는 따로 지냅니다. '+separate.map(x=>x.name+roParticle(x.name)).join('·')+' 초하루를 대신하지 않으며, 각 기록은 함께 남습니다.';
   else status.textContent='이번 달 초하루와 명절은 각각 지냅니다. 대체는 은호당의 승인으로만 정합니다.';
   el.appendChild(status);
   if(!isAdmin()) return;
@@ -664,7 +680,7 @@ function renderEventPlan(){
   if(prompt){
     const box=document.createElement('div'); box.className='replacement-confirm';
     const note=document.createElement('p');
-    const target=holidaysFor(e).find(x=>x.id===prompt.eventId);
+    const target=substitutesFor(e).find(x=>x.id===prompt.eventId);
     note.textContent=prompt.revoke?'대체 승인을 취소하고 초하루와 명절을 따로 지내시겠습니까?':
       '이번 달 초하루를 따로 지내지 않고 '+(target?target.name:'명절')+'으로 대신하도록 승인하시겠습니까?';
     const confirm=document.createElement('button'); confirm.type='button'; confirm.id='approve-replacement-confirm';
@@ -678,7 +694,7 @@ function renderEventPlan(){
     const revoke=document.createElement('button'); revoke.type='button'; revoke.id='revoke-replacement';
     revoke.className='btn'; revoke.textContent='대체 승인 취소'; revoke.disabled=PICKED_SAVING||saving||!loaded;
     revoke.onclick=()=>{replacementPrompt={code,revoke:true};render();}; el.appendChild(revoke);
-  }else if(event.id!=='first'){
+  }else if(maySubstituteFirstDay(event)){
     const approve=document.createElement('button'); approve.type='button'; approve.id='approve-replacement';
     approve.className='btn'; approve.textContent='이번 달 초하루를 '+event.name+roParticle(event.name)+' 대신하기'; approve.disabled=PICKED_SAVING||saving||!loaded||!event.date;
     approve.onclick=()=>{replacementPrompt={code,eventId:event.id};render();}; el.appendChild(approve);

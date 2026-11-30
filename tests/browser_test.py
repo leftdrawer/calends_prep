@@ -668,7 +668,8 @@ class BrowserRegression(unittest.TestCase):
         self.login(page)
         self.select_month(page, 10)
         page.locator('#eventnav [data-event="seongju"]').click()
-        expect(page.locator("#approve-replacement")).to_be_disabled()
+        expect(page.locator("#approve-replacement, #revoke-replacement")).to_have_count(0)
+        expect(page.locator("#eventplan")).to_contain_text("완전히 별개")
         expect(page.locator("#eventplan input[type=date]")).to_be_visible()
         # Lunar October ends on Dec 8; Dec 1 is still within this lunar month.
         page.locator("#eventplan input[type=date]").fill("2026-12-09")
@@ -699,8 +700,13 @@ class BrowserRegression(unittest.TestCase):
                 # Both the 12-second poll and tab visibility resume use this path.
                 page.evaluate("loadCycle(true)")
                 expect(page.locator("#chips")).to_contain_text("11월 13일")
-                expect(page.locator("#notice")).to_contain_text("은호당의 승인")
-                self.assertEqual(page.evaluate("substituteFor(LUNAR[idx]).date"), "2026-11-13")
+                expect(page.locator("#notice")).to_contain_text("명절은 따로 지냅니다")
+                expect(page.locator("#notice")).not_to_contain_text("은호당의 승인")
+                self.assertIsNone(page.evaluate("substituteFor(LUNAR[idx])"))
+                self.assertEqual(page.evaluate("MONTH_PLANS[cycleKey(LUNAR[idx])].approvedEvent"), "seongju")
+                if role == "어머니":
+                    expect(page.locator("#approve-replacement, #revoke-replacement")).to_have_count(0)
+                    expect(page.locator("#eventplan")).to_contain_text("완전히 별개")
                 del fixture.records["sangbogi:picked"]
                 page.evaluate("loadCycle(true)")
                 expect(page.locator("#eventnav [aria-selected=true]")).to_contain_text("날짜 미정")
@@ -1318,6 +1324,49 @@ class BrowserRegression(unittest.TestCase):
         self.login(page, '어머니')
         self.open_event(page, 'daeboreum', 1)
         expect(page.locator('#ritual-progress')).to_have_text('준비안 1 / 3 확인')
+
+    def test_seongju_never_replaces_first_day_and_keeps_both_records(self):
+        cycle_key = "sangbogi:cycle:2026-10"
+        event_key = "sangbogi:event:2026-10:seongju"
+        policy_key = "sangbogi:calendar:2026-10"
+        cycle = legacy_cycle()
+        cycle["part"]["bulsa-rice"] = stamp(on=True)
+        event = {"bought": {}, "stock": {}, "mode": {}, "memo": {}, "shop": {}, "list": {}, "done": {}, "hist": [],
+                 "part": {"ritual-seongju-fruit": stamp(on=True)}}
+        policy = {"version": 1, "approvedEvent": "seongju", "approvedDate": "2026-11-17",
+                  "approvedBy": "은호당", "approvedAt": "2026-11-01T00:00:00.000Z"}
+        page, fixture = self.open_page({
+            cycle_key: cycle,
+            event_key: event,
+            policy_key: policy,
+            "sangbogi:picked": {"2026-10|성주맞이 고사": "2026-11-17"},
+        })
+        original = {key: fixture.records[key] for key in (cycle_key, event_key, policy_key)}
+        self.login(page)
+        self.select_month(page, 10)
+        expect(page.locator("#title")).to_have_text("시월 초하루")
+        expect(page.locator("#notice")).to_contain_text("명절은 따로 지냅니다")
+        expect(page.locator("#notice")).not_to_contain_text("대신합니다")
+        expect(page.locator("#eventplan")).to_contain_text("성주맞이 고사로 초하루를 대신하지")
+        expect(page.locator("#donebox button")).to_contain_text("초하루")
+        expect(page.locator("#bulsa-rice-check")).to_have_attribute("aria-checked", "true")
+        expect(page.locator("#fixed .tick").first).to_have_attribute("aria-checked", "true")
+        expect(page.locator("#approve-replacement, #revoke-replacement")).to_have_count(0)
+        self.assertIsNone(page.evaluate("substituteFor(LUNAR[idx])"))
+        self.assertEqual(page.evaluate("substitutesFor(LUNAR[idx]).map(x => x.id)"), [])
+        page.locator('#eventnav [data-event="seongju"]').click()
+        expect(page.locator("#title")).to_have_text("시월 성주맞이 고사")
+        expect(page.locator("#chips")).to_contain_text("11월 17일")
+        expect(page.locator("#eventplan")).to_contain_text("완전히 별개")
+        expect(page.locator("#ritual-seongju-fruit-check")).to_have_attribute("aria-checked", "true")
+        expect(page.locator("#bulsa-rice-check")).to_have_count(0)
+        expect(page.locator("#approve-replacement, #revoke-replacement, #approve-replacement-confirm")).to_have_count(0)
+        page.evaluate("saveMonthPlan(LUNAR[idx], getSelectedEvent())")
+        page.locator('#eventnav [data-event="first"]').click()
+        expect(page.locator("#title")).to_have_text("시월 초하루")
+        expect(page.locator("#donebox button")).to_contain_text("초하루")
+        self.assertEqual({key: fixture.records[key] for key in original}, original)
+        self.assertEqual(fixture.writes, [])
 
     def test_seongju_fruit_conditions_stay_scoped_to_its_own_event(self):
         page, fixture = self.open_page(width=390, height=844)

@@ -31,7 +31,7 @@
 - `FIXED`, `VARI`, `GIFTS`, `STEPS`, `TIERS`: 초하루 준비 템플릿
 - `eventsFor` / `getSelectedEvent`: 초하루와 그 달 명절 목록·선택
 - `cycleKey` / `keyNow`: 기존 초하루 키와 새 명절 키
-- `MONTH_PLANS`, `loadMonthPlan`, `saveMonthPlan`: 월별 대체 승인. 저장 성공 후에만 화면 적용
+- `MONTH_PLANS`, `loadMonthPlan`, `saveMonthPlan`: 월별 대체 승인. 저장 성공 후에만 화면 적용. `maySubstituteFirstDay`가 거절하는 행사(`seongju`)는 후보·버튼·저장에서 빠지며, 이미 저장된 그 승인은 `substituteFor`가 무시하고 키는 그대로 둡니다.
 - `savePickedDate`: 해당 음력월 범위의 택일, 기존 `sangbogi:picked` 항목 보존
 - `completionRecord`: 구형 명절 이름 완료 표시를 기존 초하루에서 읽기 호환
 - `monthAfterJungyang`, `jungyangCompletionRecord`, `pickIndexRespectingDone`: 첫 진입·재로그인에서 현재 정규 구월 중양의 완료를 읽어 같은 해 시월 초하루를 선택합니다. 명시적 완료·취소와 2026년 실제 봉행 보고를 함께 판단하며 수동 월 이동·폴링에서는 다시 실행하지 않습니다.
@@ -104,3 +104,7 @@
 - `SON_EOPNEUN_LUNAR_DAYS`, `dayGanjiIndex`, `dayGanjiName`, `seongjuPickCandidates`는 손 없는 날·말날·돼지날만 계산합니다. 일진 기준은 `DAY_GANJI_ANCHOR`(2026-11-16 갑오일)이며 연·월과 무관하게 같은 60갑자를 씁니다.
 - `renderSeongjuPicks`는 `ritual-pick-card`를 만들고, 은호당에게만 `ritual-pick-<날짜>` 버튼을 붙여 기존 `savePickedDate`로 `sangbogi:picked`에 저장합니다. 어머니·손님에게는 버튼이 없습니다.
 - 준비10항목은 checklist이며 part 이름은 `ritual-seongju-<id>`, 경문6묶음은 `ritual-seongju-step-<id>`입니다. 기존 fruit/cake 체크 값은 키를 바꾸지 않고 그대로 읽습니다.
+
+## 성주맞이와 초하루 분리 (2026-11-30)
+- `FIRST_DAY_NEVER_SUBSTITUTED_BY`는 `seongju`만 담습니다. `maySubstituteFirstDay`·`substitutesFor`·`substituteFor`·`saveMonthPlan`·`renderEventPlan`이 이 집합을 봐서 대체 제안·수락을 막습니다.
+- 성주맞이 탭·택일·`sangbogi:event:<연>-10:seongju` 차림은 명절과 같은 별도 기록으로 유지합니다. 시월 초하루(`sangbogi:cycle:<연>-10`)와 같은 달에 함께 있습니다.
