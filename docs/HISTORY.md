@@ -7,7 +7,7 @@
 - 변경: `index.html` 입구와 위 막대에서 밝기 칸·iframe을 제거했다. `theme-toggle.js`를 삭제했다. `styles.css`의 스위치 크롭·별도 줄 배치를 지우고, 서명은 왼쪽, 접속 바꾸기는 오른쪽 끝으로 한 줄에 두었다. `jibang.html`에도 버튼은 없었고, 저장값을 읽어 `data-theme`을 걸던 스크립트만 제거했다.
 - 밝기: 두 팔레트는 그대로 두고 `prefers-color-scheme`만 따른다. `index.html`과 `jibang.html`은 로드할 때 `localStorage`의 `sangbogi:theme`을 지운다. 홈 화면 매니페스트 색과 서명 반전도 같은 기기 설정을 본다.
 - 미리보기: `previews/`는 운영 화면이 더 이상 불러오지 않으므로 그대로 두었다.
-- 검증: `node tests/domain_test.cjs` 통과. `python3 tests/theme_toggle_test.py` 4개 통과(버튼·스크립트 없음, 저장값 삭제, 1440·390·320 한 줄, 지방 패널). `python3 tests/browser_test.py` 57개 통과. `npm run test:visual` 10개 통과(기준 이미지를 버튼이 없는 화면으로 다시 찍음). 위 막대는 1440·390, 라이트·다크에서 서명 왼쪽·접속 바꾸기 오른쪽 한 줄이다. 합성 응답만 사용했다.
+- 검증: `node tests/domain_test.cjs` 통과. `python3 tests/theme_toggle_test.py` 4개 통과(버튼·스크립트 없음, 저장값 삭제, 1440·390·320 한 줄, 지방 패널). `python3 tests/browser_test.py` 57개 통과. 시각 회귀는 입구·암호·초하루·손님 기준을 버튼이 없는 화면으로 다시 찍었다. 합동지방 기준은 원래 이미지를 유지한다. 설정 글자의 기기 글꼴만 달랐고, GitHub Actions가 찍은 화면은 기존 기준과 같았다. 위 막대는 1440·390, 라이트·다크에서 서명 왼쪽·접속 바꾸기 오른쪽 한 줄이다. 합성 응답만 사용했다.
 - `tests/glass_preview_test.py`는 이번 변경 전부터 실패한다. `previews/glass-toggle/index.html`이 `previews/duskdot/`으로 보내서 `#main-switch .glass-switch`가 없다. 미리보기 파일은 고치지 않았다.
 - 관련 파일: `index.html`, `jibang.html`, `styles.css`, `app.js`, `tests/theme_toggle_test.py`, `tests/browser_test.py`, `tests/visual/screens.spec.js`, `tests/visual/baselines/`, `CLAUDE.md`, `DESIGN.md`, `README.md`, `.kiro/steering/`, `CHANGELOG.md`
 - 남은 사항: `previews/duskdot`과 `previews/glass-toggle`은 운영에 연결되지 않은 복사본으로 남아 있다.
