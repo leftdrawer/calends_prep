@@ -7,6 +7,7 @@
 - `index.html`은 화면, `app.js`는 로직, `styles.css`는 반응형 스타일을 맡습니다.
 - `assets/`의 PNG 로고·아이콘·합동지방과 봉행자 한자 WOFF는 정적 파일입니다. 기존 외부 웹폰트도 사용합니다.
 - 테스트는 Python Playwright + Chromium을 사용합니다. 실행 명령은 `python3 tests/browser_test.py`입니다.
+- 화면 회귀는 앱 빌드와 별도로 `@playwright/test` 1.65.1을 씁니다. `npm run test:visual`이 휴대폰(390×844)과 태블릿(834×1112)에서 입구·암호·초하루 준비·손님 예물·합동지방을 기준 이미지와 비교합니다. 기준은 Linux용 Playwright 1.65.1 Chromium에서 만들었고, GitHub Actions `visual` 워크플로가 `ubuntu-latest`에서 같은 버전 Chromium으로 비교합니다. 날짜는 2026-11-16 정오로 고정하고, 밝기는 라이트, Duskdot 스위치 자리와 계속 움직이는 효과 레이어는 가립니다. Supabase는 합성 응답만 씁니다.
 
 ## 저장과 로그인
 

@@ -1,6 +1,16 @@
 # 작업 이력 (HISTORY)
 
 
+## 2026-11-30 — 주요 화면의 시각 회귀 기준
+
+- 사용자 지시: Playwright로 주요 화면의 기준 스크린샷을 휴대폰·태블릿 너비에서 찍고 GitHub Actions에서 비교한다. 머지하지 않는다.
+- 변경: `tests/visual/screens.spec.js`가 입구, 은호당 암호, 시월 초하루 준비, 손님 예물, 합동지방을 찍는다. 너비는 390×844와 834×1112다. 기준 이미지는 `tests/visual/baselines/`에 두고 `.github/workflows/visual.yml`이 `ubuntu-latest`에서 Playwright 1.65.1 Chromium으로 `npm run test:visual`을 실행한다.
+- 왜: 11-17 이후 테마·효과 변경이 화면 배치를 바꿔 왔고, 기존 `browser_test.py`는 넘침과 동작만 본다. 글자와 카드 배치가 바뀌면 기준 이미지 비교로 잡는다.
+- 고정: 시각 시간은 2026-11-16 12:00 KST, 밝기는 `sangbogi:theme=light`, 동작 줄이기. Supabase는 합성 초하루 기록만 돌려주고 그 외 외부 요청은 막는다. 글꼴(Figtree·Pretendard, 지방은 Figtree)이 로드된 뒤에 찍는다. Duskdot WebGL 스위치는 매 프레임이 달라 `.theme-slot`을 가리고, 둘레 빛·커서 빛처럼 계속 움직이는 효과 레이어는 기준에서 뺀다. 12초 갱신 타이머는 찍는 동안 돌리지 않는다.
+- 검증: Ubuntu 24.04의 Playwright 1.65.1 Chromium으로 기준 10장을 만들고, 비교를 이어서 두 번 실행해 각각 10개 통과. 실데이터는 쓰지 않는다. CI는 같은 버전을 `ubuntu-latest`에 설치해 비교한다.
+- 관련 파일: `package.json`, `package-lock.json`, `tests/visual/`, `.github/workflows/visual.yml`, `.gitignore`, `README.md`, `.kiro/steering/tech.md`, `.kiro/steering/structure.md`
+- 남은 사항: 다크 모드와 데스크톱 너비 기준은 이번 범위에 없다. 기준을 바꿀 때는 위 이미지에서 `npm run test:visual:update`로 다시 찍는다.
+
 ## 2026-11-29 — 성주맞이 좁은 신당 간소 차림
 
 - 사용자 지시: "특히 성주고사 항목같은 경우에는 이번 상달에 해야 하는 행사라 내 초하루 차림상 페이지에도 업데이트되면 좋겠어. 다만 내 신당이 좁으니 합리적인 선에서."
