@@ -436,6 +436,8 @@ class BrowserRegression(unittest.TestCase):
             expect(page.locator("#tiers [data-offering].on")).to_have_count(0)
             expect(page.locator('#geollip-pills [data-offering="rice-offering-geollip"]')).to_have_class("pill")
             expect(page.locator("#total")).to_have_text("/18")
+            if month == 1:
+                expect(page.locator("#fixedcard")).to_contain_text("전안 헌주(식혜·막걸리·산신 소주·장군 양주)는 석 잔이 원칙이나 자리가 좁아 한 잔으로 올립니다. 건립의 소주·막걸리는 석 잔입니다.")
         self.select_month(page, 5, leap=True, year=2028)
         expect(page.locator("#rice-offering-card [role=checkbox]")).to_have_count(4)
         self.select_month(page, 9)
@@ -1568,8 +1570,11 @@ class BrowserRegression(unittest.TestCase):
         self.open_event(page, 'seongju', 10)
         expect(page.locator('#ritual-steps-card h2')).to_have_text('성주고사 경문 순서 · 참고')
         expect(page.locator('#ritual-steps-card .nm')).to_have_text([
-            '정심경 → 태을보신경 → 부정경', '조왕경', '성주축원문 → 성주좌정 안택경',
-            '전안축원문', '길대신장축원 → 걸립축원', '전안뒤풀이'])
+            '정심경 → 부정경', '조왕경', '성주축원문 → 성주좌정 안택경',
+            '전안축원문', '길대신장축원 → 건립축원', '전안뒤풀이'])
+        shown = page.locator('#family-prep').inner_text()
+        for banned in ('태' + '을보신경', '태' + '을보신', '걻' + '립', '걸' + '립축원', '세 경문'):
+            self.assertNotIn(banned, shown)
         expect(page.locator('#ritual-items-card')).to_contain_text('붉은 팥시루떡')
         expect(page.locator('#ritual-items-card')).to_contain_text('마른 북어')
         expect(page.locator('#ritual-pending-card')).not_to_contain_text('지낼 고사의 장소·규모')

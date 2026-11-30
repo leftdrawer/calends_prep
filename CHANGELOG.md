@@ -3,6 +3,12 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-11-30 — 경문은 정심경·부정경, 축원은 건립축원
+
+- 무엇: 성주고사 경문 첫 묶음을 정심경 다음 부정경만 보이게 고쳤다. 사이에 다른 경문이 있다고 적던 메모는 뺐다. 문 쪽 축원 이름은 건립축원이다. 체크 키는 그대로다. 칠석의 모듬밥 표기와, 전안은 한 잔·건립은 석 잔인 헌주 안내를 맞췄다.
+- 왜: 은호당이 읽는 경문과 건립 자리 이름이 화면·문서에서 어긋나 있었다.
+- 관련 파일: `rituals.js`, `index.html`, `docs/domain-sangbogi.md`, `docs/ritual-sources.md`, `tests/domain_test.cjs`, `tests/browser_test.py`
+
 ## 2026-11-30 — 주요 화면 시각 회귀
 
 - 무엇: 입구·암호·초하루 준비·손님 예물·합동지방을 휴대폰(390)과 태블릿(834) 너비로 찍어 기준 이미지와 비교한다. GitHub Actions `visual` 워크플로가 `ubuntu-latest`의 Playwright 1.65.1 Chromium에서 실행한다.
