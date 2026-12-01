@@ -2,6 +2,7 @@
 
 이 프로젝트의 사실 문서는 `.kiro/steering/`과 `docs/`에 있다. 작업 전에 읽고, 고친 뒤에는 `.kiro/steering/maintenance.md`의 규칙대로 문서를 갱신한다.
 
+@AGENTS.md
 @.kiro/steering/product.md
 @.kiro/steering/tech.md
 @.kiro/steering/structure.md

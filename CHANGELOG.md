@@ -3,6 +3,14 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-12-01 21:30 KST — CLAUDE.md import에 @AGENTS.md 추가
+
+- 무엇: 기존 `@.kiro/steering/*.md` 목록 맨 위에 `@AGENTS.md` 한 줄. 본문은 그대로.
+- 왜: 은호당님 지시(21:27 KST). 구록이 산출물 인계 규칙 적용 중 `calends_prep`는 PR #12로 파일이 바뀌어 건너뛰어 있었음.
+- 커밋하지 않음. 로컬 변경만.
+- 작업자: Grok Bot
+
+
 ## 2026-12-01 — 밝기 전환 버튼 제거 (PR #8을 9차 위에 병합)
 
 - 무엇: 입구와 위 막대의 '밝기' 칸·Duskdot 스위치 iframe·`theme-toggle.js`를 뺐다. 위 막대는 서명 왼쪽, 접속 바꾸기 오른쪽 끝 한 줄. 라이트·다크 두 팔레트는 그대로 두고 기기 `prefers-color-scheme`만 따른다. `index.html`·`jibang.html`은 로드할 때 예전 `sangbogi:theme` 저장값을 지우고 `data-theme`을 걸지 않는다. 9차 글자(Pretendard, `gemini-type.css`, 14/17/22px, 축문·지방 Gowun Batang·한자)는 그대로. `styles.css?v=10`, `gemini-type.css?v=2`(밝기 라벨 규칙 삭제).
