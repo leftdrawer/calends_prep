@@ -1,14 +1,13 @@
 /* gemini-frontend-design(9차, 2026-12-01) — 상차림 기록
    글꼴 두 벌: 화면 글자는 Pretendard 하나(굵기로 제목 구분), 축문·기도문은 Gowun Batang(한자는 은호당 한자 글꼴이 이어 받음).
    본문 글자 크기는 14·17·22px 세 단. 날짜·큰 제목(27px 이상)만 따로 둔다. 13px 미만 글자 없음.
-   styles.css 와 따로 둔 까닭: 열린 PR #8(밝기 전환 제거)이 고치는 줄과 겹치지 않게. */
+   styles.css 와 따로 둔 까닭: 당시 열린 PR #8(밝기 전환 제거)과 겹치지 않게. PR #8 병합(12-01)으로 밝기 라벨 규칙은 뺐다. */
 html[data-astryx-theme] {
   --font-family-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   --font-family-heading: var(--font-family-body);
   --text-supporting-size: 14px;
 }
 html body { font-family: var(--font-family-body); }
-html body .theme-slot-lab { font-size: 14px; }
 /* 지방 화면 설정 패널 */
 html body #controls p { font-size: 14px; }
 html body #controls button, html body #controls a { font-size: 14px; }

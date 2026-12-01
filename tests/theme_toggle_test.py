@@ -1,4 +1,4 @@
-"""Duskdot iframe integration: source, crop, input, theme sync and persistence.
+"""System brightness: no toggle, both palettes follow the device, stored choice is cleared.
 No screenshots or live API requests. Run: python3 tests/theme_toggle_test.py
 """
 import functools
@@ -9,10 +9,14 @@ from http.server import ThreadingHTTPServer
 from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
-from browser_test import ROOT, QuietHandler, Fixture
+from browser_test import ROOT, QuietHandler, Fixture, parse_rgb
 
 
-class ThemeToggleRegression(unittest.TestCase):
+LIGHT = (240, 240, 247)
+DARK = (16, 16, 24)
+
+
+class SystemThemeRegression(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
@@ -43,12 +47,12 @@ class ThemeToggleRegression(unittest.TestCase):
             self.assertEqual(fixture.auth_requests, [])
             self.assertEqual(fixture.unexpected, [])
 
-    def open(self, width=390, dpr=1, color_scheme="light", stored_theme=None):
+    def open(self, width=1440, height=1000, color_scheme="light", stored_theme=None, path=""):
         ctx = self.browser.new_context(
-            viewport={"width": width, "height": 900},
-            device_scale_factor=dpr,
+            viewport={"width": width, "height": height},
             color_scheme=color_scheme,
             reduced_motion="reduce",
+            timezone_id="Asia/Seoul",
         )
         self.contexts.append(ctx)
         fixture = Fixture()
@@ -58,215 +62,147 @@ class ThemeToggleRegression(unittest.TestCase):
             ctx.add_init_script("localStorage.setItem('sangbogi:theme', " + repr(stored_theme) + ")")
         page = ctx.new_page()
         page.on("pageerror", lambda error: self.errors.append(str(error)))
-        page.goto(self.url, wait_until="domcontentloaded")
-        expect(page.locator("#gate")).to_be_visible()
-        expect(page.locator(".gate-layout")).to_be_visible()
-        expect(page.locator("#gate .theme-toggle iframe[data-theme-frame]")).to_be_visible()
-        page.wait_for_function("""() => {
-          const frame = document.querySelector('#gate iframe[data-theme-frame]');
-          const state = frame && frame.contentWindow && frame.contentWindow.APP && frame.contentWindow.APP.getState();
-          return !!state && document.documentElement.dataset.theme === (state.on ? 'light' : 'dark');
-        }""", timeout=15000)
+        page.goto(self.url + path, wait_until="domcontentloaded")
         return page
 
-    def assert_frame_theme_matches_page(self, page, selector):
-        page.wait_for_function("""selector => {
-          const frame = document.querySelector(selector);
-          const app = frame && frame.contentWindow && frame.contentWindow.APP;
-          return !!app && document.documentElement.dataset.theme === (app.getState().on ? 'light' : 'dark');
-        }""", arg=selector, timeout=12000)
-
-    def source_point(self, page, selector, x, y):
-        box = page.locator(selector).bounding_box()
-        scale = min(500 / 956, 375 / 718)
-        return box["x"] + x * scale, box["y"] + y * scale
-
-    def test_original_webgl_page_is_cropped_at_its_native_aspect_and_fits_mobile(self):
-        for width, dpr in ((1440, 1), (390, 1), (320, 2), (280, 2)):
-            with self.subTest(width=width, dpr=dpr):
-                page = self.open(width=width, dpr=dpr)
-                frame = page.locator("#gate iframe[data-theme-frame]")
-                expect(frame).to_have_attribute("src", "previews/duskdot/index.html?v=2")
-                expect(frame).to_have_attribute("title", "밝기 전환 스위치")
-                self.assertTrue(frame.evaluate("el => el.contentWindow.APP && el.contentWindow.APP.getState() !== undefined"))
-                self.assertTrue(frame.evaluate("el => !!el.contentDocument.getElementById('view').getContext('webgl2')"))
-                metrics = page.locator("#gate .theme-toggle").evaluate("""el => {
-                  const r=el.getBoundingClientRect(), f=el.querySelector('iframe');
-                  const css=getComputedStyle(f), sw=f.contentDocument.getElementById('sw');
-                  const sr=sw.getBoundingClientRect();
-                  return {width:r.width,height:r.height,left:r.left,right:r.right,viewport:innerWidth,
-                    frameWidth:f.contentWindow.innerWidth,frameHeight:f.contentWindow.innerHeight,
-                    scale:css.transform,sourceSwitchWidth:sr.width,sourceSwitchHeight:sr.height,
-                    overflow:document.documentElement.scrollWidth>innerWidth+1};
-                }""")
-                self.assertEqual((metrics["width"], metrics["height"]), (220, 133))
-                self.assertGreaterEqual(metrics["left"], 0)
-                self.assertLessEqual(metrics["right"], metrics["viewport"] + 1)
-                self.assertEqual((metrics["frameWidth"], metrics["frameHeight"]), (500, 375))
-                source_scale = min(500 / 956, 375 / 718)
-                self.assertAlmostEqual(metrics["sourceSwitchWidth"], 393.234375 * source_scale, places=1)
-                self.assertAlmostEqual(metrics["sourceSwitchHeight"], 206 * source_scale, places=1)
-                self.assertIn("matrix(1, 0, 0, 1", metrics["scale"])
-                self.assertFalse(metrics["overflow"])
-
-    def test_system_scheme_is_not_saved_until_the_original_switch_is_used(self):
-        page = self.open()
-        self.assertEqual(page.locator("html").get_attribute("data-theme"), "light")
-        page.emulate_media(color_scheme="dark")
-        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-        self.assert_frame_theme_matches_page(page, "#gate iframe[data-theme-frame]")
-        self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
-        page.emulate_media(color_scheme="light")
-        expect(page.locator("html")).to_have_attribute("data-theme", "light")
-        self.assert_frame_theme_matches_page(page, "#gate iframe[data-theme-frame]")
-        self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
-
-    def test_pointer_keyboard_drag_and_reload_follow_the_original_state(self):
-        page = self.open()
-        frame = page.frame_locator("#gate iframe[data-theme-frame]")
-        canvas = frame.locator("canvas#view")
-        control = frame.locator("#sw")
-        expect(control).to_have_attribute("role", "switch")
-        expect(control).to_have_attribute("aria-checked", "true")
-
-        control.press("Enter")
-        expect(page.locator("html")).to_have_attribute("data-theme", "dark", timeout=10000)
-        self.assertEqual(page.evaluate("localStorage.getItem('sangbogi:theme')"), "dark")
-        expect(control).to_have_attribute("aria-checked", "false")
-
-        x, y = self.source_point(page, "#gate iframe[data-theme-frame]", 476.6, 355)
-        page.mouse.click(x, y)
-        expect(page.locator("html")).to_have_attribute("data-theme", "light", timeout=10000)
-        self.assertEqual(page.evaluate("localStorage.getItem('sangbogi:theme')"), "light")
-
-        start = self.source_point(page, "#gate iframe[data-theme-frame]", 572, 355)
-        end = self.source_point(page, "#gate iframe[data-theme-frame]", 382, 355)
-        page.mouse.move(*start)
-        page.mouse.down()
-        page.mouse.move(*end, steps=16)
-        page.mouse.up()
-        expect(page.locator("html")).to_have_attribute("data-theme", "dark", timeout=10000)
-        self.assertEqual(page.evaluate("localStorage.getItem('sangbogi:theme')"), "dark")
-        self.assert_frame_theme_matches_page(page, "#gate iframe[data-theme-frame]")
-
-        page.reload(wait_until="domcontentloaded")
-        expect(page.locator(".gate-layout")).to_be_visible()
-        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-        page.wait_for_function("""() => {
-          const frame=document.querySelector('#gate iframe[data-theme-frame]');
-          return !!(frame && frame.contentWindow && frame.contentWindow.APP && !frame.contentWindow.APP.getState().on);
-        }""", timeout=15000)
-        self.assertEqual(page.evaluate("localStorage.getItem('sangbogi:theme')"), "dark")
-
-    def test_saved_preference_overrides_system_changes_and_mirrors_into_both_views(self):
-        page = self.open(stored_theme="dark")
+    def login(self, page):
         page.locator('button[data-name="은호당"]').click()
-        expect(page.locator("#lockpane")).to_be_visible()
         page.locator("#familycode").fill("102938")
         expect(page.locator("#app")).to_be_visible()
-        app_frame = page.locator("#app iframe[data-theme-frame]")
-        expect(app_frame).to_be_visible()
-        page.wait_for_function("""() => {
-          const frame=document.querySelector('#app iframe[data-theme-frame]');
-          return !!(frame && frame.contentWindow && frame.contentWindow.APP && !frame.contentWindow.APP.getState().on);
-        }""", timeout=15000)
-        self.assert_frame_theme_matches_page(page, "#app iframe[data-theme-frame]")
+        expect(page.locator("#mename")).to_have_text("은호당")
 
-        page.emulate_media(color_scheme="light")
-        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-        frame = page.frame_locator("#app iframe[data-theme-frame]")
-        frame.locator("#sw").press("Enter")
-        expect(page.locator("html")).to_have_attribute("data-theme", "light", timeout=10000)
-        self.assertEqual(page.evaluate("localStorage.getItem('sangbogi:theme')"), "light")
-        self.assert_frame_theme_matches_page(page, "#app iframe[data-theme-frame]")
+    def assert_no_toggle(self, page):
+        for selector in (".theme-toggle", ".theme-slot", ".duskdot-frame", "iframe[data-theme-frame]", ".theme-slot-lab"):
+            expect(page.locator(selector)).to_have_count(0)
+        self.assertEqual(page.get_by_text("밝기", exact=True).count(), 0)
+        self.assertNotIn("theme-toggle.js", page.content())
+        self.assertFalse(page.evaluate("document.documentElement.hasAttribute('data-theme')"))
+        self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
 
-        metrics = page.locator("#app .theme-toggle").evaluate("""el => {
-          const r=el.getBoundingClientRect(), b=document.querySelector('#changeme').getBoundingClientRect();
-          return {left:r.left,right:r.right,viewport:innerWidth,overlap:r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top,
-            overflow:document.documentElement.scrollWidth>innerWidth+1};
+    def colors(self, page):
+        measured = page.evaluate("""() => {
+          const body = getComputedStyle(document.body);
+          const mark = document.querySelector('.sign-image, .brand-image');
+          return {bg: body.backgroundColor, filter: mark ? getComputedStyle(mark).filter : ''};
         }""")
-        self.assertGreaterEqual(metrics["left"], 0)
-        self.assertLessEqual(metrics["right"], metrics["viewport"] + 1)
-        self.assertFalse(metrics["overlap"])
-        self.assertFalse(metrics["overflow"])
+        return parse_rgb(measured["bg"]), measured["filter"]
 
-    def test_bridge_only_reads_original_state_and_does_not_reimplement_the_shader(self):
-        source = (ROOT / "theme-toggle.js").read_text(encoding="utf-8")
-        self.assertIn("child.APP.getState()", source)
-        self.assertIn("new child.KeyboardEvent('keydown'", source)
-        self.assertIn("key:'Enter'", source)
-        self.assertNotIn("createShader", source)
-        self.assertNotIn("uniform vec2", source)
-        self.assertNotIn("theme-fallback", source)
-        self.assertEqual((ROOT / "previews/duskdot/index.html").read_text(encoding="utf-8").count("<canvas"), 2)
+    def header_metrics(self, page):
+        return page.evaluate("""() => {
+          const top = document.querySelector('#app .top');
+          const style = getComputedStyle(top);
+          const box = top.getBoundingClientRect();
+          const brand = document.querySelector('.brand-home').getBoundingClientRect();
+          const pill = document.querySelector('#changeme').getBoundingClientRect();
+          const visible = [...top.children].filter(el => {
+            const child = el.getBoundingClientRect();
+            return child.width > 1 && child.height > 1;
+          }).map(el => el.id || el.className);
+          return {
+            height: box.height,
+            brandLeft: brand.left,
+            brandRight: brand.right,
+            pillLeft: pill.left,
+            pillRight: pill.right,
+            contentLeft: box.left + parseFloat(style.paddingLeft),
+            contentRight: box.right - parseFloat(style.paddingRight),
+            sameRow: brand.top < pill.bottom && pill.top < brand.bottom,
+            visible,
+            overflow: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth,
+          };
+        }""")
 
-    def test_palette_manifest_and_switch_canvas_match_both_page_backgrounds(self):
-        page = self.open(color_scheme="light")
-        frame = page.locator("#gate iframe[data-theme-frame]")
-        for scheme, expected_hex, expected_rgb, body_ink, button_bg, button_fg in (
-            ("light", "#f0f0f7", "rgb(240, 240, 247)", "rgb(37, 37, 42)", "rgb(37, 37, 42)", "rgb(255, 255, 255)"),
-            ("dark", "#101018", "rgb(16, 16, 24)", "rgb(240, 240, 249)", "rgb(240, 240, 249)", "rgb(37, 37, 42)"),
-        ):
+    def test_toggle_markup_and_script_are_gone(self):
+        self.assertFalse((ROOT / "theme-toggle.js").exists())
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        jibang = (ROOT / "jibang.html").read_text(encoding="utf-8")
+        styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for source in (index, jibang, styles):
+            self.assertNotIn("theme-toggle", source)
+            self.assertNotIn("theme-slot", source)
+            self.assertNotIn("밝기", source)
+            self.assertNotIn("duskdot-frame", source)
+        page = self.open(stored_theme="dark")
+        expect(page.locator("#gate")).to_be_visible()
+        self.assert_no_toggle(page)
+        self.login(page)
+        self.assert_no_toggle(page)
+        viewer = self.open(path="jibang.html", stored_theme="light")
+        expect(viewer.locator("#jibang")).to_be_visible()
+        self.assert_no_toggle(viewer)
+
+    def test_stored_choice_cannot_lock_the_palette(self):
+        for scheme, stored, expected in (("light", "dark", LIGHT), ("dark", "light", DARK)):
+            with self.subTest(scheme=scheme, stored=stored):
+                page = self.open(color_scheme=scheme, stored_theme=stored)
+                expect(page.locator("#gate")).to_be_visible()
+                bg, mark_filter = self.colors(page)
+                self.assertEqual(bg, expected)
+                self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
+                self.assertFalse(page.evaluate("document.documentElement.hasAttribute('data-theme')"))
+                if scheme == "dark":
+                    self.assertIn("invert", mark_filter)
+                else:
+                    self.assertEqual(mark_filter, "none")
+                page.evaluate("localStorage.setItem('sangbogi:theme', " + repr(stored) + ")")
+                page.wait_for_timeout(50)
+                bg_after, _ = self.colors(page)
+                self.assertEqual(bg_after, expected)
+                page.reload(wait_until="domcontentloaded")
+                expect(page.locator("#gate")).to_be_visible()
+                self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
+                bg_reloaded, _ = self.colors(page)
+                self.assertEqual(bg_reloaded, expected)
+
+    def test_header_follows_device_without_a_gap(self):
+        for width in (1440, 390, 320):
+            page = self.open(width=width, height=900, color_scheme="light", stored_theme="dark")
+            self.login(page)
+            light_bg, light_filter = self.colors(page)
+            self.assertEqual(light_bg, LIGHT)
+            self.assertEqual(light_filter, "none")
+            metrics = self.header_metrics(page)
+            self.assert_header_closed(metrics)
+            manifest = self.manifest_color(page)
+            self.assertEqual(manifest, "#f0f0f7")
+
+            page.emulate_media(color_scheme="dark")
+            page.wait_for_function("matchMedia('(prefers-color-scheme: dark)').matches")
+            dark_bg, dark_filter = self.colors(page)
+            self.assertEqual(dark_bg, DARK)
+            self.assertIn("invert", dark_filter)
+            self.assertFalse(page.evaluate("document.documentElement.hasAttribute('data-theme')"))
+            self.assertEqual(self.manifest_color(page), "#101018")
+            self.assert_header_closed(self.header_metrics(page))
+            self.assertEqual(page.evaluate("localStorage.getItem('sangbogi:theme')"), None)
+
+    def manifest_color(self, page):
+        return page.evaluate("""async () => {
+          const link = document.querySelector('link[rel="manifest"]');
+          const data = JSON.parse(await (await fetch(link.href)).text());
+          return data.theme_color;
+        }""")
+
+    def assert_header_closed(self, metrics):
+        self.assertLess(metrics["height"], 120, metrics)
+        self.assertTrue(metrics["sameRow"], metrics)
+        self.assertLessEqual(metrics["overflow"], 1, metrics)
+        self.assertAlmostEqual(metrics["brandLeft"], metrics["contentLeft"], delta=2)
+        self.assertAlmostEqual(metrics["pillRight"], metrics["contentRight"], delta=2)
+        self.assertLess(metrics["brandRight"], metrics["pillLeft"])
+        self.assertEqual(metrics["visible"], ["brand-home", "changeme"])
+
+    def test_jibang_controls_follow_the_device(self):
+        for scheme, expected in (("light", (255, 255, 255)), ("dark", (37, 37, 42))):
             with self.subTest(scheme=scheme):
-                page.emulate_media(color_scheme=scheme)
-                expect(page.locator("html")).to_have_attribute("data-theme", scheme)
-                page.wait_for_function("""() => {
-                  const f=document.querySelector('#gate iframe[data-theme-frame]');
-                  return f?.contentDocument?.documentElement.dataset.theme === document.documentElement.dataset.theme;
-                }""")
-                measured = page.evaluate("""async () => {
-                  const frame=document.querySelector('#gate iframe[data-theme-frame]');
-                  const canvas=frame.contentDocument.getElementById('view');
-                  const gl=canvas.getContext('webgl2'), read=(x,y) => {
-                    const rgba=new Uint8Array(4);
-                    gl.readPixels(x, canvas.height-y-1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
-                    return Array.from(rgba);
-                  };
-                  const link=document.querySelector('link[rel="manifest"]');
-                  const manifest=await (await fetch(link.href)).json();
-                  return {
-                    page:getComputedStyle(document.body).backgroundColor,
-                    bodyInk:getComputedStyle(document.body).color,
-                    buttonBg:getComputedStyle(document.querySelector('#otherbtn')).backgroundColor,
-                    buttonFg:getComputedStyle(document.querySelector('#otherbtn')).color,
-                    frame:getComputedStyle(frame.contentDocument.documentElement).backgroundColor,
-                    themeColor:document.querySelector('meta[name="theme-color"][data-live]').content,
-                    manifestBackground:manifest.background_color,
-                    manifestTheme:manifest.theme_color,
-                    corners:[[2,2],[canvas.width-3,2],[2,canvas.height-3],[canvas.width-3,canvas.height-3]].map(([x,y])=>read(x,y)),
-                    outside:read(125,187),
-                    nearOutside:[140,142,144].map(x=>read(x,187)[3])
-                  };
-                }""")
-                self.assertEqual(measured["page"], expected_rgb)
-                self.assertEqual(measured["bodyInk"], body_ink)
-                self.assertEqual(measured["buttonBg"], button_bg)
-                self.assertEqual(measured["buttonFg"], button_fg)
-                self.assertEqual(measured["frame"], expected_rgb)
-                self.assertEqual(measured["themeColor"], expected_hex)
-                self.assertEqual(measured["manifestBackground"], expected_hex)
-                self.assertEqual(measured["manifestTheme"], expected_hex)
-                self.assertTrue(all(rgba[3] == 0 for rgba in measured["corners"]), measured)
-                self.assertEqual(measured["outside"][3], 0, measured)
-                self.assertTrue(all(alpha <= 32 for alpha in measured["nearOutside"]), measured)
-
-    def test_jibang_controls_use_stone_tokens_in_both_system_themes(self):
-        page = self.open(color_scheme="light")
-        page.goto(self.url + "jibang.html", wait_until="load")
-        for scheme, button_bg, button_fg, panel_bg in (
-            ("light", "rgb(37, 37, 42)", "rgb(255, 255, 255)", "rgb(255, 255, 255)"),
-            ("dark", "rgb(240, 240, 249)", "rgb(37, 37, 42)", "rgb(37, 37, 42)"),
-        ):
-            with self.subTest(scheme=scheme):
-                page.emulate_media(color_scheme=scheme)
-                measured = page.evaluate("""() => ({
-                  buttonBg:getComputedStyle(document.querySelector('#fullscreen')).backgroundColor,
-                  buttonFg:getComputedStyle(document.querySelector('#fullscreen')).color,
-                  panelBg:getComputedStyle(document.querySelector('#controls')).backgroundColor
-                })""")
-                self.assertEqual(measured["buttonBg"], button_bg)
-                self.assertEqual(measured["panelBg"], panel_bg)
-                self.assertEqual(measured["buttonFg"], button_fg)
+                page = self.open(path="jibang.html", color_scheme=scheme, stored_theme="dark" if scheme == "light" else "light")
+                expect(page.locator("#controls")).to_be_visible()
+                self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
+                self.assertFalse(page.evaluate("document.documentElement.hasAttribute('data-theme')"))
+                paper = parse_rgb(page.evaluate("getComputedStyle(document.body).backgroundColor"))
+                panel = parse_rgb(page.evaluate("getComputedStyle(document.querySelector('#controls')).backgroundColor"))
+                self.assertEqual(paper, (238, 229, 209))
+                self.assertEqual(panel, expected)
 
 
 if __name__ == "__main__":

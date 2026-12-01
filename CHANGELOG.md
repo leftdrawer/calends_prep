@@ -13,6 +13,12 @@
 - 관련 파일: `styles.css`, `gemini-type.css`, `index.html`, `jibang.html`, `tests/visual/`
 - 작업자: Grok Bot (백업: `C:\Users\phlog\ai-audit\backups\20261201-1825-round9b\`)
 
+## 2026-11-30 — 밝기 전환 버튼 제거
+
+- 무엇: 입구와 위 막대의 밝기 버튼, `theme-toggle.js`, 밝기 글자, 스위치 스타일을 뺐다. 라이트·다크 팔레트는 기기 설정을 따른다. 예전 `sangbogi:theme` 저장값은 읽지 않고 지운다.
+- 검증: 도메인 검사, 밝기 검사 4개, 브라우저 회귀 57개, 시각 회귀 10개 통과.
+- 관련 파일: `index.html`, `jibang.html`, `styles.css`, `app.js`, `tests/theme_toggle_test.py`, `tests/browser_test.py`, `tests/visual/`, `docs/HISTORY.md`
+
 ## 2026-11-30 — 주요 화면 시각 회귀
 
 - 무엇: 입구·암호·초하루 준비·손님 예물·합동지방을 휴대폰(390)과 태블릿(834) 너비로 찍어 기준 이미지와 비교한다. GitHub Actions `visual` 워크플로가 `ubuntu-latest`의 Playwright 1.65.1 Chromium에서 실행한다.

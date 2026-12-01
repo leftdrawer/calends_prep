@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 const SUPABASE_HOST = 'nfrubhmtyqvecckvzmxi.supabase.co';
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net']);
 const FROZEN_NOW = Date.parse('2026-11-16T03:00:00.000Z');
-const MASK = '#f0f0f7';
 
 function stamp(fields) {
   return { by: '은호당', at: '2026-10-01T03:00:00.000Z', ...fields };
@@ -44,7 +43,8 @@ async function installApp(page) {
     window.Date = FrozenDate;
     const originalInterval = window.setInterval;
     window.setInterval = (fn, ms, ...rest) => (ms === 12000 ? 0 : originalInterval(fn, ms, ...rest));
-    try { localStorage.setItem('sangbogi:theme', 'light'); } catch (err) {}
+    // 예전 저장값이 라이트 기준 화면을 어둡게 잠그면 비교가 실패한다.
+    try { localStorage.setItem('sangbogi:theme', 'dark'); } catch (err) {}
   }, FROZEN_NOW);
 
   await page.route('**/*', async (route) => {
@@ -105,8 +105,6 @@ async function shoot(page, name, options = {}) {
   await settle(page);
   await expect(page).toHaveScreenshot(name, {
     fullPage: true,
-    mask: [page.locator('.theme-slot')],
-    maskColor: MASK,
     ...options,
   });
 }
