@@ -84,7 +84,7 @@ async function installApp(page) {
   return errors;
 }
 
-async function settle(page, fonts = ['Figtree', 'Pretendard']) {
+async function settle(page, fonts = ['Pretendard']) {
   await page.evaluate(async (required) => {
     if (document.fonts) await document.fonts.ready;
     await Promise.all([...document.images].map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {}))));
@@ -166,7 +166,7 @@ test('합동지방', async ({ page }) => {
   await expect(page.locator('#controls')).toBeVisible();
   await page.locator('#jibang').evaluate((img) => img.decode());
   await freezeMotion(page);
-  await settle(page, ['Figtree']);
+  await settle(page, []); // 지방 화면은 웹 글꼴 없이 시스템 한글 글꼴(9차 gemini-frontend-design)
   await expect(page).toHaveScreenshot('jibang.png', {
     fullPage: false,
     animations: 'disabled',
