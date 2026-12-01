@@ -3,6 +3,16 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-12-01 — 밝기 전환 버튼 제거 (PR #8을 9차 위에 병합)
+
+- 무엇: 입구와 위 막대의 '밝기' 칸·Duskdot 스위치 iframe·`theme-toggle.js`를 뺐다. 위 막대는 서명 왼쪽, 접속 바꾸기 오른쪽 끝 한 줄. 라이트·다크 두 팔레트는 그대로 두고 기기 `prefers-color-scheme`만 따른다. `index.html`·`jibang.html`은 로드할 때 예전 `sangbogi:theme` 저장값을 지우고 `data-theme`을 걸지 않는다. 9차 글자(Pretendard, `gemini-type.css`, 14/17/22px, 축문·지방 Gowun Batang·한자)는 그대로. `styles.css?v=10`, `gemini-type.css?v=2`(밝기 라벨 규칙 삭제).
+- 왜: 은호당님 지시(12-01 20:50 KST, "상차림 페이지에 라이트 다크 버튼 없애라니까 왜 아직도 안없앴냐"). 11-30 PR #8이 9차(#11)와 충돌해 병합되지 않은 채 남아 있었다.
+- 병합: 새 브랜치 `remove-theme-toggle-on-main`(origin/main `91e9f8f`에서)에 `origin/cursor/remove-theme-toggle-4d4c`를 일반 병합(강제 푸시 없음). 변경 이력·HISTORY는 9차 항목을 그대로 두고 PR #8 항목을 더했다. 기준 그림 7장(phone/tablet 입구·초하루·손님, phone 암호)은 CI run 46641012286 결과물을 하나씩 눈으로 보고 받았다.
+- 커밋: `97130cd`(병합), `a03ea9c`(기준 그림). PR #12 → `75512ed`(12-01 20:59 KST 병합, PR #8은 #12로 닫힘). CI visual 46641527513·46641537734, domain-test 46641527506 통과. 박스에서 `tests/theme_toggle_test.py` 4개, `tests/browser_test.py` 57개 통과.
+- 배포: GitHub Pages(pages-build-deployment run 46641768969 성공). 공개 `index.html`·`styles.css`·`gemini-type.css`·`jibang.html`·`app.js` 해시가 저장소와 같고, `theme-toggle.js`는 404. 공개 입구 390·1440에서 밝기 스위치가 없는 것을 눈으로 확인했다.
+- 관련 파일: `index.html`, `jibang.html`, `styles.css`, `gemini-type.css`, `app.js`, `theme-toggle.js`(삭제), `tests/`, `CLAUDE.md`, `DESIGN.md`, `README.md`, `.kiro/steering/`
+- 작업자: Grok Bot (백업: `C:\Users\phlog\ai-audit\backups\20261201-2052-toggle\`)
+
 ## 2026-12-01 — gemini-frontend-design 9차 글자 정리
 
 - 무엇: google-gemini/demolab `gemini-frontend-design` 규칙(Apache-2.0). UI·제목 글꼴을 Pretendard 하나로(Figtree·Montserrat Google Fonts 링크 제거), `styles.css`의 고정 px 109곳을 14/17/22px로 맞추고(27px 이상은 그대로) 눈썹·라벨 자간을 0으로. 새 `gemini-type.css`가 보조 글자 14px와 지방 조작 패널 14px를 정한다. `styles.css?v=9`, `gemini-type.css?v=1`. 시각 테스트의 글꼴 대기를 Pretendard로(지방은 웹 글꼴 없음).
