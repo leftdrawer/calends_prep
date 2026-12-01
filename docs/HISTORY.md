@@ -1,6 +1,32 @@
 # 작업 이력 (HISTORY)
 
 
+## 2026-12-01 — 밝기 전환 버튼 제거를 main에 반영 (PR #8 → #12)
+
+- 사용자 지시: "아니 그리고 상차림 페이지에 라이트 다크 버튼 없애라니까 왜 아직도 안없앴냐" (12-01 20:50 KST). 공개 입구 390에서 서명 아래 '밝기'와 해 스위치가 그대로 보였다.
+- 원인: 11-30 PR #8(아래 11-30 항목)이 9차 글자 정리(#11)와 변경 이력·HISTORY·기준 그림에서 충돌해 병합되지 않았다.
+- 변경: `91e9f8f`에서 새 브랜치 `remove-theme-toggle-on-main`을 만들고 PR #8 브랜치를 일반 병합. `index.html`·`jibang.html`·`styles.css`·`app.js`·테스트·문서는 자동 병합된 PR #8 동작을 확인해 그대로 두고, `styles.css?v=10`, `gemini-type.css`의 `.theme-slot-lab` 규칙 삭제와 `?v=2`. 변경 이력·HISTORY는 양쪽 항목을 모두 남김. 기준 그림 충돌은 임시로 main 쪽을 두고 CI 결과물로 교체.
+- 검증: CI run 46641012286 actual 7장을 눈으로 확인(밝기 칸 없음, 서명·접속 바꾸기 한 줄, 잘린 글자 없음) 후 `a03ea9c`로 커밋. CI visual 46641527513·46641537734, domain-test 통과. 박스 `theme_toggle_test.py` 4개·`browser_test.py` 57개 통과. PR #12 → `75512ed`(20:59 KST), Pages run 46641768969 성공, 공개 파일 해시 일치, 공개 입구 390·1440·지방 390·1440 확인.
+- 남은 사항: PR #9·#10·#4는 손대지 않았다(열린 채). PR #8은 #12 병합으로 '닫힘' 처리되었다.
+
+## 2026-12-01 — gemini-frontend-design 9차 글자 정리
+
+- 사용자 지시: "제미나이 스킬을 바탕으로 모두 과감하게 적용해도 돼. 만세력은 만세력 봇과 얘기할게" (12-01). 색·문구·주제는 지키고 의미가 바뀌는 시각 변경은 알린다.
+- 변경: 글꼴 Pretendard 하나(축문 Gowun Batang·한자 글꼴 제외), `styles.css` 고정 px 109곳 → 14/17/22px, 라벨 자간 0, 새 `gemini-type.css`(보조 글자 14px, 지방 조작 패널 14px), Google Fonts 링크 제거, `styles.css?v=9`. PR #8의 줄 범위는 피했다.
+- 검증: 공개 화면 측정 Pretendard만, 본문 크기 14/17 두 단계, 첫 화면 13px 미만 0. CI visual run 46626319115·46626326545 통과(기준 10장은 CI run 46625123050 결과물을 눈으로 보고 받음). PR #11 → `cd74767`, Pages run 46626771149.
+- 남은 사항: PR #8·#9 기준 그림 다시 찍기, #8은 `styles.css?v=10`. 기준 그림 한 장의 '병' 한 글자 줄넘김.
+
+## 2026-11-30 — 밝기 전환 버튼을 제거
+
+- 사용자 지시: 라이트/다크 전환 버튼을 앱에서 완전히 뺀다. 현재 main에서 작업하고, 스위치를 Duskdot으로 바꾸던 미병합 PR #3은 기준으로 삼지 않는다.
+- 변경: `index.html` 입구와 위 막대에서 밝기 칸·iframe을 제거했다. `theme-toggle.js`를 삭제했다. `styles.css`의 스위치 크롭·별도 줄 배치를 지우고, 서명은 왼쪽, 접속 바꾸기는 오른쪽 끝으로 한 줄에 두었다. `jibang.html`에도 버튼은 없었고, 저장값을 읽어 `data-theme`을 걸던 스크립트만 제거했다.
+- 밝기: 두 팔레트는 그대로 두고 `prefers-color-scheme`만 따른다. `index.html`과 `jibang.html`은 로드할 때 `localStorage`의 `sangbogi:theme`을 지운다. 홈 화면 매니페스트 색과 서명 반전도 같은 기기 설정을 본다.
+- 미리보기: `previews/`는 운영 화면이 더 이상 불러오지 않으므로 그대로 두었다.
+- 검증: `node tests/domain_test.cjs` 통과. `python3 tests/theme_toggle_test.py` 4개 통과(버튼·스크립트 없음, 저장값 삭제, 1440·390·320 한 줄, 지방 패널). `python3 tests/browser_test.py` 57개 통과. 시각 회귀는 입구·암호·초하루·손님 기준을 버튼이 없는 화면으로 다시 찍었다. 합동지방 기준은 원래 이미지를 유지한다. 설정 글자의 기기 글꼴만 달랐고, GitHub Actions가 찍은 화면은 기존 기준과 같았다. 위 막대는 1440·390, 라이트·다크에서 서명 왼쪽·접속 바꾸기 오른쪽 한 줄이다. 합성 응답만 사용했다.
+- `tests/glass_preview_test.py`는 이번 변경 전부터 실패한다. `previews/glass-toggle/index.html`이 `previews/duskdot/`으로 보내서 `#main-switch .glass-switch`가 없다. 미리보기 파일은 고치지 않았다.
+- 관련 파일: `index.html`, `jibang.html`, `styles.css`, `app.js`, `tests/theme_toggle_test.py`, `tests/browser_test.py`, `tests/visual/screens.spec.js`, `tests/visual/baselines/`, `CLAUDE.md`, `DESIGN.md`, `README.md`, `.kiro/steering/`, `CHANGELOG.md`
+- 남은 사항: `previews/duskdot`과 `previews/glass-toggle`은 운영에 연결되지 않은 복사본으로 남아 있다.
+
 ## 2026-11-30 — 경문·축원 표기 교정
 
 - 사용자 지시: 은호당이 읽는 경문은 정심경과 부정경뿐이다. 그 사이에 다른 경문이 보이거나 셋째 경문처럼 읽히면 안 된다. 축원 이름의 잘못된 첫 음절은 건립으로 고친다. 의례 내용 전체를 다시 보고, 분명한 오류만 고치고 은호당의 법도에 달린 것은 묻는다.
