@@ -1,6 +1,13 @@
 # 작업 이력 (HISTORY)
 
 
+## 2026-12-01 — 성주맞이 가지를 밝기 버튼 제거 뒤에 맞춤
+
+- 사용자 지시: PR #8이 main(`97130cd`)에 들어간 뒤 이 가지가 충돌했다. 성주맞이 고사는 초하루를 대신하지 않는 규칙을 유지하고, main의 밝기 전환 제거는 되돌리지 않는다.
+- 충돌: `CHANGELOG.md`와 `docs/HISTORY.md`는 양쪽 기록을 날짜순으로 모두 남겼다. `tests/visual/baselines/`의 시월 초하루 그림(phone·tablet)은 글자 정리와 성주맞이 안내가 함께 있는 현재 화면으로 다시 찍었다. `app.js`·안내 문서는 자동으로 합쳐졌고, 밝기 버튼과 `theme-toggle.js`는 삭제된 채다.
+- 유지: 성주맞이 승인 버튼과 `saveMonthPlan` 수락은 없고, 저장된 `approvedEvent: seongju`는 읽기에서만 무시한다. 성주맞이 탭·택일·준비 10항목은 그대로다. 경문·축원 문구는 이 맞춤에서 바꾸지 않았다.
+- 검증: `node tests/domain_test.cjs` 통과. 시월 초하루 기준 그림(phone·tablet)을 Playwright 1.65.1로 다시 찍어 비교 통과. 입구·암호·손님 기준은 main과 같았고 밝기 버튼은 없다. `python3 tests/theme_toggle_test.py` 4개 통과. 합동지방 기준 그림은 충돌이 없어 main 것을 유지했다.
+
 ## 2026-12-01 — 밝기 전환 버튼 제거를 main에 반영 (PR #8 → #12)
 
 - 사용자 지시: "아니 그리고 상차림 페이지에 라이트 다크 버튼 없애라니까 왜 아직도 안없앴냐" (12-01 20:50 KST). 공개 입구 390에서 서명 아래 '밝기'와 해 스위치가 그대로 보였다.
@@ -26,6 +33,16 @@
 - `tests/glass_preview_test.py`는 이번 변경 전부터 실패한다. `previews/glass-toggle/index.html`이 `previews/duskdot/`으로 보내서 `#main-switch .glass-switch`가 없다. 미리보기 파일은 고치지 않았다.
 - 관련 파일: `index.html`, `jibang.html`, `styles.css`, `app.js`, `tests/theme_toggle_test.py`, `tests/browser_test.py`, `tests/visual/screens.spec.js`, `tests/visual/baselines/`, `CLAUDE.md`, `DESIGN.md`, `README.md`, `.kiro/steering/`, `CHANGELOG.md`
 - 남은 사항: `previews/duskdot`과 `previews/glass-toggle`은 운영에 연결되지 않은 복사본으로 남아 있다.
+
+## 2026-11-30 — 성주맞이 고사는 초하루와 별개
+
+- 사용자 지시: "성주맞이 고사는 초하루랑 대체가 안 되지. 완전히 별개지."
+- 이전: 성주맞이는 시월의 별도 탭·`sangbogi:event:<연>-10:seongju`·택일(`sangbogi:picked`)·준비 10항목으로 이미 있었으나, 날짜를 정하면 은호당 화면에 ‘이번 달 초하루를 성주맞이 고사로 대신하기’가 나왔다. 저장되면 `sangbogi:calendar:<연>-10`의 `approvedEvent: seongju`가 그 달 초하루 완료 버튼을 가렸다.
+- 변경: `FIRST_DAY_NEVER_SUBSTITUTED_BY`에 `seongju`만 두고 `substitutesFor`·승인 버튼·`saveMonthPlan`에서 뺐다. `substituteFor`는 그 승인 값을 대체가 아닌 것으로 보아 초하루 기록(`sangbogi:cycle:<연>-10`)을 다시 보여 준다. 캘린더 키·성주맞이 키·택일은 지우거나 덮어쓰지 않는다. 다른 명절의 대체 승인은 그대로다.
+- 왜: 은호당이 성주맞이 고사와 초하루는 서로 대신할 수 없는 별개 행사라고 정했다.
+- 검증: `node tests/domain_test.cjs` 통과. `python3 tests/browser_test.py` 58개 통과(새 시험 `test_seongju_never_replaces_first_day_and_keeps_both_records` 포함). Playwright 1.65.1로 시월 초하루 화면 기준 이미지를 휴대폰·태블릿에서 다시 찍음. 외부 API는 합성 응답. 실데이터 쓰기 없음.
+- 남은 사항: 시루 크기·북어 마릿수 등 14절의 미정은 그대로다. 밝기 전환은 이 변경에서 건드리지 않았다.
+- 관련 파일: `app.js`, `rituals.js`, `tests/domain_test.cjs`, `tests/browser_test.py`, `tests/visual/baselines/`, `docs/domain-sangbogi.md`, `README.md`, `.kiro/steering/product.md`, `.kiro/steering/structure.md`, `.kiro/steering/tech.md`, `CHANGELOG.md`
 
 ## 2026-11-30 — 주요 화면의 시각 회귀 기준
 

@@ -3,6 +3,11 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-12-01 — 성주맞이 PR을 밝기 버튼 제거 뒤에 맞춤
+
+- 무엇: main의 밝기 전환 제거와 9차 글자 정리를 이 가지에 합쳤다. 성주맞이 고사는 초하루를 대신하지 않는 규칙을 유지하고, 밝기 버튼과 `sangbogi:theme` 동작은 되돌리지 않았다. 시월 초하루 기준 그림은 현재 화면으로 다시 찍었다.
+- 관련 파일: `CHANGELOG.md`, `docs/HISTORY.md`, `tests/visual/baselines/`
+
 ## 2026-12-01 — 밝기 전환 버튼 제거 (PR #8을 9차 위에 병합)
 
 - 무엇: 입구와 위 막대의 '밝기' 칸·Duskdot 스위치 iframe·`theme-toggle.js`를 뺐다. 위 막대는 서명 왼쪽, 접속 바꾸기 오른쪽 끝 한 줄. 라이트·다크 두 팔레트는 그대로 두고 기기 `prefers-color-scheme`만 따른다. `index.html`·`jibang.html`은 로드할 때 예전 `sangbogi:theme` 저장값을 지우고 `data-theme`을 걸지 않는다. 9차 글자(Pretendard, `gemini-type.css`, 14/17/22px, 축문·지방 Gowun Batang·한자)는 그대로. `styles.css?v=10`, `gemini-type.css?v=2`(밝기 라벨 규칙 삭제).
@@ -28,6 +33,11 @@
 - 무엇: 입구와 위 막대의 밝기 버튼, `theme-toggle.js`, 밝기 글자, 스위치 스타일을 뺐다. 라이트·다크 팔레트는 기기 설정을 따른다. 예전 `sangbogi:theme` 저장값은 읽지 않고 지운다.
 - 검증: 도메인 검사, 밝기 검사 4개, 브라우저 회귀 57개, 시각 회귀 10개 통과.
 - 관련 파일: `index.html`, `jibang.html`, `styles.css`, `app.js`, `tests/theme_toggle_test.py`, `tests/browser_test.py`, `tests/visual/`, `docs/HISTORY.md`
+
+## 2026-11-30 — 성주맞이 고사는 초하루를 대신하지 않음
+
+- 무엇: 성주맞이 고사를 초하루 대체 후보·승인 버튼·저장 수락에서 뺐다. 같은 달 초하루와 성주맞이는 날짜·차림·체크가 따로인 기록으로 함께 남는다. 저장돼 있던 `approvedEvent: seongju`는 지우지 않고, 그 달 초하루만 자기 기록으로 다시 보여 준다.
+- 관련 파일: `app.js`, `rituals.js`, `tests/domain_test.cjs`, `tests/browser_test.py`, `tests/visual/baselines/`, `docs/domain-sangbogi.md`, `docs/HISTORY.md`, `.kiro/steering/`
 
 ## 2026-11-30 — 주요 화면 시각 회귀
 

@@ -83,3 +83,4 @@ GitHub Pages 저장소는 `leftdrawer/calends_prep`, 배포 소스는 `main` 루
 ## 성주맞이 차림·택일 저장 (2026-11-14)
 - 성주맞이 준비10항목은 기존 `sangbogi:event:<연>-<월>:seongju`의 part에 `ritual-seongju-<id>`로 저장하며 새 테이블·이관·서버 변경이 없습니다. 기존 `ritual-seongju-fruit`·`ritual-seongju-cake` 값과 이력은 그대로 읽고 덮어쓰지 않습니다.
 - 택일 후보 버튼은 기존 `savePickedDate`를 그대로 사용해 `sangbogi:picked`의 `2026-10|성주맞이 고사`만 바꿉니다. 후보 계산과 카드 렌더링은 읽기만 하며 저장을 만들지 않습니다.
+- 2026-11-30: 성주맞이 고사를 초하루 대체로 저장하지 않습니다. `sangbogi:calendar:*`에 이미 `approvedEvent`가 `seongju`인 값이 있어도 지우거나 이관하지 않고, 읽는 쪽에서만 그 달 초하루를 자기 키로 보여 줍니다. 새 테이블·SQL은 없습니다.
