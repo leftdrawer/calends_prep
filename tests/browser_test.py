@@ -217,11 +217,6 @@ class BrowserRegression(unittest.TestCase):
         dimensions = page.evaluate("({width: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth})")
         self.assertLessEqual(max(dimensions["document"], dimensions["body"]), dimensions["width"])
 
-    def stop_duskdot_webgl_for_clock(self, page):
-        # Calendar tests replace browser time; the original demo's WebGL frames
-        # are unrelated, so unload them before Playwright installs its clock.
-        page.locator("iframe[data-theme-frame]").evaluate_all("frames => frames.forEach(frame => frame.remove())")
-
     def test_family_pins_reject_wrong_codes_and_never_send_email(self):
         for name, wrong in (("은호당", "9394"), ("어머니", "102938")):
             with self.subTest(role=name):
@@ -392,7 +387,6 @@ class BrowserRegression(unittest.TestCase):
         page, fixture = self.open_page({key: record})
         original = fixture.records[key]
         # Verify legacy-key independence before the later explicit completion report.
-        self.stop_duskdot_webgl_for_clock(page)
         page.clock.install(time="2026-10-20T03:00:00Z")
         self.login(page)
         self.select_month(page, 9)
@@ -1100,7 +1094,6 @@ class BrowserRegression(unittest.TestCase):
             with self.subTest(role=role):
                 page, fixture = self.open_page({event_key: old_event})
                 original = fixture.records[event_key]
-                self.stop_duskdot_webgl_for_clock(page)
                 page.clock.install(time="2026-10-21T03:00:00Z")
                 if role == "방문객":
                     self.guest(page, role)
@@ -1146,7 +1139,6 @@ class BrowserRegression(unittest.TestCase):
                            f"sangbogi:event:{year}-09:jungyang": event}
                 page, fixture = self.open_page(records)
                 original = copy.deepcopy(fixture.records)
-                self.stop_duskdot_webgl_for_clock(page)
                 page.clock.install(time=today)
                 self.login(page)
                 expect(page.locator("#title")).to_have_text(title)
@@ -1162,7 +1154,6 @@ class BrowserRegression(unittest.TestCase):
         event["part"]["jungyang-rice-jung"] = stamp(on=True)
         page, fixture = self.open_page({first_key: first, event_key: event})
         original_first = fixture.records[first_key]
-        self.stop_duskdot_webgl_for_clock(page)
         page.clock.install(time="2027-10-10T03:00:00Z")
         self.login(page, "어머니")
         expect(page.locator("#title")).to_have_text("구월 초하루")
@@ -1917,7 +1908,9 @@ class BrowserRegression(unittest.TestCase):
           return JSON.parse(text);
         }""")
         self.assertIsNotNone(manifest, "A manifest link must be generated")
-        theme = page.evaluate("document.documentElement.dataset.theme || ''")
+        self.assertFalse(page.evaluate("document.documentElement.hasAttribute('data-theme')"))
+        self.assertIsNone(page.evaluate("localStorage.getItem('sangbogi:theme')"))
+        theme = page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'")
         expected = "#101018" if theme == "dark" else "#f0f0f7"
         self.assertEqual(manifest["background_color"], expected)
         self.assertEqual(manifest["theme_color"], expected)

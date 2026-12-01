@@ -375,4 +375,4 @@ When refining existing screens generated with this design system:
 - 색과 모양: 페이지·카드·테두리·그림자·본문·선택 버튼은 Stone의 `--color-*`, `--radius-*`, `--shadow-*` 토큰에 연결한다. 채운 선택 버튼은 대비가 짝지어진 `--color-accent`와 `--color-on-accent`를 사용한다. 기존 `--ink`, `--brass-*`, `--cinnabar-*` 이름은 화면 의미를 보존하는 별칭으로만 쓴다.
 - 글자: Figtree/ Montserrat 계열 뒤에 Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR 폴백을 둔다. 축문·한문 전용 글꼴과 붓글씨 서명은 기존 콘텐츠 자산으로 유지한다.
 - 보조 기준: Apple HIG는 최소 44px의 조작 영역, 키보드 포커스, 라이트·다크 모드, 360px 반응형, 안전 영역, 동작·투명도 줄이기처럼 Astryx가 정하지 않는 동작에만 적용한다.
-- 보존: `sangbogi:theme` 저장값과 `data-theme` 전환은 그대로이며, 기록·로그인·권한·일정·도메인 동작은 이번 스타일 변경 범위가 아니다. Astryx CSS와 MIT 라이선스는 `vendor/`에 고정해 포함한다.
+- 밝기: 라이트·다크 팔레트는 기기의 `prefers-color-scheme`을 따른다. 화면 안의 전환 버튼은 없고, 예전 `sangbogi:theme` 저장값은 읽지 않고 지운다. 기록·로그인·권한·일정·도메인 동작은 이 변경 범위가 아니다. Astryx CSS와 MIT 라이선스는 `vendor/`에 고정해 포함한다.

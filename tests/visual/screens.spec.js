@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 const SUPABASE_HOST = 'nfrubhmtyqvecckvzmxi.supabase.co';
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net']);
 const FROZEN_NOW = Date.parse('2026-11-16T03:00:00.000Z');
-const MASK = '#f0f0f7';
 
 function stamp(fields) {
   return { by: '은호당', at: '2026-10-01T03:00:00.000Z', ...fields };
@@ -44,7 +43,8 @@ async function installApp(page) {
     window.Date = FrozenDate;
     const originalInterval = window.setInterval;
     window.setInterval = (fn, ms, ...rest) => (ms === 12000 ? 0 : originalInterval(fn, ms, ...rest));
-    try { localStorage.setItem('sangbogi:theme', 'light'); } catch (err) {}
+    // 예전 저장값이 라이트 기준 화면을 어둡게 잠그면 비교가 실패한다.
+    try { localStorage.setItem('sangbogi:theme', 'dark'); } catch (err) {}
   }, FROZEN_NOW);
 
   await page.route('**/*', async (route) => {
@@ -84,7 +84,7 @@ async function installApp(page) {
   return errors;
 }
 
-async function settle(page, fonts = ['Figtree', 'Pretendard']) {
+async function settle(page, fonts = ['Pretendard']) {
   await page.evaluate(async (required) => {
     if (document.fonts) await document.fonts.ready;
     await Promise.all([...document.images].map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {}))));
@@ -105,8 +105,6 @@ async function shoot(page, name, options = {}) {
   await settle(page);
   await expect(page).toHaveScreenshot(name, {
     fullPage: true,
-    mask: [page.locator('.theme-slot')],
-    maskColor: MASK,
     ...options,
   });
 }
@@ -166,7 +164,7 @@ test('합동지방', async ({ page }) => {
   await expect(page.locator('#controls')).toBeVisible();
   await page.locator('#jibang').evaluate((img) => img.decode());
   await freezeMotion(page);
-  await settle(page, ['Figtree']);
+  await settle(page, []); // 지방 화면은 웹 글꼴 없이 시스템 한글 글꼴(9차 gemini-frontend-design)
   await expect(page).toHaveScreenshot('jibang.png', {
     fullPage: false,
     animations: 'disabled',
