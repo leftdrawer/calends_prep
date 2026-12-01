@@ -3,6 +3,16 @@
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
 
+## 2026-12-01 — gemini-frontend-design 9차 글자 정리
+
+- 무엇: google-gemini/demolab `gemini-frontend-design` 규칙(Apache-2.0). UI·제목 글꼴을 Pretendard 하나로(Figtree·Montserrat Google Fonts 링크 제거), `styles.css`의 고정 px 109곳을 14/17/22px로 맞추고(27px 이상은 그대로) 눈썹·라벨 자간을 0으로. 새 `gemini-type.css`가 보조 글자 14px와 지방 조작 패널 14px를 정한다. `styles.css?v=9`, `gemini-type.css?v=1`. 시각 테스트의 글꼴 대기를 Pretendard로(지방은 웹 글꼴 없음).
+- 왜: 은호당님 지시(12-01, "제미나이 스킬을 바탕으로 모두 과감하게 적용해도 돼"). 축문·지방 문구와 색은 그대로. 축문용 Gowun Batang과 한자 글꼴은 의미가 있어 남겼다.
+- 커밋: `4d68296`(변경), `98d259a`(테스트 글꼴 대기), `5818c98`(기준 그림 10장, CI run 46625123050 결과물). PR #11 → `cd74767`(12-01 19:27 KST 병합). CI 통과 run 46626319115·46626326545, main visual 46626773224.
+- 배포: GitHub Pages(pages-build-deployment run 46626771149 성공). 공개 파일 해시 일치, 상차림·지방 1440·390 화면을 공개 주소에서 확인했다.
+- 남은 일: 열린 PR #8·#9는 기준 그림 PNG만 충돌(코드는 자동 병합) → 병합 전 기준 다시 찍기 필요. #8은 `styles.css?v=10`으로 올려야 한다. #10은 충돌 없음. 기준 그림 한 장에서 '병' 한 글자가 다음 줄로 떨어진다(작은 흠).
+- 관련 파일: `styles.css`, `gemini-type.css`, `index.html`, `jibang.html`, `tests/visual/`
+- 작업자: Grok Bot (백업: `C:\Users\phlog\ai-audit\backups\20261201-1825-round9b\`)
+
 ## 2026-11-30 — 주요 화면 시각 회귀
 
 - 무엇: 입구·암호·초하루 준비·손님 예물·합동지방을 휴대폰(390)과 태블릿(834) 너비로 찍어 기준 이미지와 비교한다. GitHub Actions `visual` 워크플로가 `ubuntu-latest`의 Playwright 1.65.1 Chromium에서 실행한다.
