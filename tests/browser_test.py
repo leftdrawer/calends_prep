@@ -1559,8 +1559,11 @@ class BrowserRegression(unittest.TestCase):
         self.open_event(page, 'seongju', 10)
         expect(page.locator('#ritual-steps-card h2')).to_have_text('성주고사 경문 순서 · 참고')
         expect(page.locator('#ritual-steps-card .nm')).to_have_text([
-            '정심경 → 태을보신경 → 부정경', '조왕경', '성주축원문 → 성주좌정 안택경',
-            '전안축원문', '길대신장축원 → 걸립축원', '전안뒤풀이'])
+            '정심경 → 부정경', '조왕경', '성주축원문 → 성주좌정 안택경',
+            '전안축원문', '길대신장축원 → 건립축원', '전안뒤풀이'])
+        shown = page.locator('#family-prep').inner_text()
+        for banned in ('태' + '을보신경', '태' + '을보신', '걻' + '립', '걸' + '립축원', '세 경문'):
+            self.assertNotIn(banned, shown)
         expect(page.locator('#ritual-items-card')).to_contain_text('붉은 팥시루떡')
         expect(page.locator('#ritual-items-card')).to_contain_text('마른 북어')
         expect(page.locator('#ritual-pending-card')).not_to_contain_text('지낼 고사의 장소·규모')

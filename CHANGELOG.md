@@ -37,6 +37,12 @@
 - 검증: 도메인 검사, 밝기 검사 4개, 브라우저 회귀 57개, 시각 회귀 10개 통과.
 - 관련 파일: `index.html`, `jibang.html`, `styles.css`, `app.js`, `tests/theme_toggle_test.py`, `tests/browser_test.py`, `tests/visual/`, `docs/HISTORY.md`
 
+## 2026-11-30 — 경문은 정심경·부정경, 축원은 건립축원
+
+- 무엇: 성주고사 경문 첫 묶음을 정심경 다음 부정경만 보이게 고쳤다. 사이에 다른 경문이 있다고 적던 메모는 뺐다. 문 쪽 축원 이름은 건립축원이다. 체크 키는 그대로다. 밥 이름은 모둠밥·모둠탕국으로 통일했다. 헌주 잔수 문장은 이전 그대로다.
+- 왜: 은호당이 읽는 경문과 건립 자리 이름이 화면·문서에서 어긋나 있었다.
+- 관련 파일: `rituals.js`, `index.html`, `docs/domain-sangbogi.md`, `docs/ritual-sources.md`, `tests/domain_test.cjs`, `tests/browser_test.py`
+
 ## 2026-11-30 — 주요 화면 시각 회귀
 
 - 무엇: 입구·암호·초하루 준비·손님 예물·합동지방을 휴대폰(390)과 태블릿(834) 너비로 찍어 기준 이미지와 비교한다. GitHub Actions `visual` 워크플로가 `ubuntu-latest`의 Playwright 1.65.1 Chromium에서 실행한다.
