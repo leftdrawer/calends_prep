@@ -1758,6 +1758,14 @@ class BrowserRegression(unittest.TestCase):
         for scheme in ("light", "dark"):
             with self.subTest(scheme=scheme):
                 page.emulate_media(color_scheme=scheme)
+                # The former magnetic effect overwrote the button's CSS transition.
+                # Without it, measure the final theme colors, not an in-flight blend.
+                page.evaluate("""async () => {
+                  const targets = [document.body, document.querySelector('#otherbtn')];
+                  const animations = targets.flatMap(el => el.getAnimations())
+                    .filter(a => a.effect.getComputedTiming().iterations !== Infinity);
+                  await Promise.all(animations.map(a => a.finished.catch(() => {})));
+                }""")
                 measured = page.evaluate("""() => {
                   const button = document.querySelector('#otherbtn');
                   const bodyStyle = getComputedStyle(document.body);
