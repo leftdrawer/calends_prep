@@ -211,10 +211,6 @@ try{localStorage.removeItem('sangbogi:theme');}catch(e){}
 (function(){
   if(!window.EunhoFX) return;
   var FX = window.EunhoFX, $ = function(id){ return document.getElementById(id); };
-  FX.auto({
-    magnetic: '.btn.solid, .who button',           // Magnetic UI (마우스 화면만)
-    light: '.card, .gate-form .who button'         // 커서 빛 (마우스 화면만)
-  });
   // Border beam: 입구의 '기록 보기'·'들어가기' 단추 둘레를 천천히 도는 빛, 성함·암호 칸은 쓰는 동안 밑줄 빛
   ['otherbtn','lockverify'].forEach(function(id){ var b = $(id); if(b) FX.beam(b, {variant:'sm', strength:.9}); });
   // Distortion waves: 달을 넘기면 제목과 본문이 물결로 넘어간다

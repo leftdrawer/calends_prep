@@ -376,3 +376,7 @@ When refining existing screens generated with this design system:
 - 글자: Figtree/ Montserrat 계열 뒤에 Pretendard Variable, Pretendard, Apple SD Gothic Neo, Noto Sans KR 폴백을 둔다. 축문·한문 전용 글꼴과 붓글씨 서명은 기존 콘텐츠 자산으로 유지한다.
 - 보조 기준: Apple HIG는 최소 44px의 조작 영역, 키보드 포커스, 라이트·다크 모드, 360px 반응형, 안전 영역, 동작·투명도 줄이기처럼 Astryx가 정하지 않는 동작에만 적용한다.
 - 밝기: 라이트·다크 팔레트는 기기의 `prefers-color-scheme`을 따른다. 화면 안의 전환 버튼은 없고, 예전 `sangbogi:theme` 저장값은 읽지 않고 지운다. 기록·로그인·권한·일정·도메인 동작은 이 변경 범위가 아니다. Astryx CSS와 MIT 라이선스는 `vendor/`에 고정해 포함한다.
+
+## 2026-12-04 — 터치 중심 효과 기준
+
+사용자는 폰·태블릿을 더 많이 사용하므로 커서 추적 조명·자석 이동·포인터 기울기 같은 장식을 사용하지 않는다. 효과는 터치/클릭·선택·처리 완료 상태에서 드러나게 한다. 기본 상태 색·키보드 포커스와 실제 조작용 드래그는 유지한다.
