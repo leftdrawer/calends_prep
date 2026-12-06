@@ -139,11 +139,33 @@ assert.equal(run('ritualCheckItems("seongju").length'), 10);
 assert.equal(run('ritualCheckItems("seongju","steps").length'), 6);
 assert.equal(run('eventPlan().items.length'), run('GIFTS.length'));
 assert.equal(run('getRitualGuide().title'), '성주맞이 · 시월 상달의 성주 고사');
-assert.equal(run('ritualCheckItems("seongju","steps")[0].name'), '정심경 → 태을보신경 → 부정경');
+assert.equal(run('ritualCheckItems("seongju","steps")[0].name'), '정심경 → 부정경');
+assert.equal(run('ritualCheckItems("seongju","steps")[0].note'), '은호당이 읽는 경문은 정심경과 부정경입니다.');
+assert.equal(run('ritualCheckItems("seongju","steps")[4].name'), '길대신장축원 → 건립축원');
+assert.equal(run('getRitualGuide().notes.some(note=>note.includes("세 경문"))'), false);
+assert.equal(run('RITUAL_LIBRARY.events.chilseok.checklist[0][2].includes("모둠밥")'), true);
+assert.equal(run('RITUAL_LIBRARY.events.chuseok.checklist.some(item=>item.join(" ").includes("모둠밥"))'), true);
 assert.equal(run('nameOfKey("part/ritual-seongju-fruit")'), '제철 삼색과일 · 재료');
 const allIds = run('Object.keys(RITUAL_LIBRARY.events).flatMap(id=>allRitualCheckItems(id).map(item=>item.id))');
 assert.equal(new Set(allIds).size, allIds.length);
 assert.equal(run('Object.values(RITUAL_LIBRARY.events).every(plan=>plan.sources.every(id=>!!RITUAL_LIBRARY.sources[id]))'), true);
+const forbiddenRitualMarks = ['태을보신경', '태을보신', '걻립', '걸립축원', '모듬'];
+const ritualScanSkip = new Set(['.git', 'node_modules', 'vendor', 'baselines']);
+const ritualScanHits = [];
+(function scanRitualText(dir) {
+  for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+    if (ritualScanSkip.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) scanRitualText(full);
+    else if (/\.(js|mjs|cjs|html|md|py|css|json|txt)$/.test(entry.name) && path.resolve(full) !== __filename) {
+      const text = fs.readFileSync(full, 'utf8');
+      for (const word of forbiddenRitualMarks) {
+        if (text.includes(word)) ritualScanHits.push(path.relative(path.join(__dirname, '..'), full) + ': ' + word);
+      }
+    }
+  }
+})(path.join(__dirname, '..'));
+assert.deepEqual(ritualScanHits, []);
 run("idx=LUNAR.findIndex(e=>e[1]===2026&&e[2]===2&&!e[3]);selectedEvent='first'");
 assert.equal(run('getRitualGuide().title.includes("영등달")'), true);
 assert.equal(run('BUY.length'), 18);
