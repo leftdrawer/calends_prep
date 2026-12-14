@@ -67,7 +67,7 @@ class SystemThemeRegression(unittest.TestCase):
 
     def login(self, page):
         page.locator('button[data-name="은호당"]').click()
-        page.locator("#familycode").fill("102938")
+        page.locator("#lockverify").click()
         expect(page.locator("#app")).to_be_visible()
         expect(page.locator("#mename")).to_have_text("은호당")
 

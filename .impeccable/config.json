@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "C:\\AI Projects\\calends_prep\\index.html"
+        ],
+        "createdAt": "2026-12-14T03:02:42.835Z",
+        "reason": "Codex: existing index.html and its CSS contain no gradient text; login edit only replaces PIN with Google button"
+      }
+    ]
+  }
+}

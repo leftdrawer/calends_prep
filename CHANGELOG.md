@@ -2,6 +2,16 @@
 
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
+## 2026-12-14 — 어머니 Google 계정 확인
+
+- 사용자가 어머니의 Google 계정을 알려 주었고 실제 로그인은 나중에 가능하다고 했다. 계정 주소는 공개 저장소에 넣지 않고 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`에만 보관했다. 운영 SQL·OAuth·배포는 아직 실행하지 않았다. 관련: `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6. 이 문서 변경은 작업 브랜치 push 대상이다.
+
+## 2026-12-14 — 가족 Google 로그인·손님 자료 분리 준비
+
+- 사용자 지시: 은호당·어머니는 각각 Google 계정으로 로그인하고 손님은 예물과 지난 기여만 본다. 공개 가족 PIN을 제거하고 Supabase 원본/손님 조회를 분리했다. 서버 RLS·손님 자료 준비 SQL과 익명 원본 차단 SQL을 단계별로 작성했다.
+- 운영 Google OAuth와 SQL 전환은 아직 적용하지 않았다. 원본 운영 정책은 현재 익명 읽기·쓰기 상태다. 합성 브라우저 58개, 테마 4개, 로컬 Windows 시각 10개 통과. 시각 검사 포트가 PhoneBox와 충돌해 전용 포트로 바꿨다. Linux CI 8/10 통과 후 의도적으로 바뀐 Google 로그인 화면의 실제 CI 이미지 2장을 확인해 기준을 갱신했고 재검사 10/10 통과. 관련: `app.js`, `index.html`, `supabase/`, `tests/`, `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6.
+- 동기화: 커밋 `1daa605`·`aa804b0` 작업 브랜치 push 성공, 검토용 초안 PR #14 작성. 운영 main 병합과 배포는 하지 않았다.
+
 
 ## 2026-12-04 — 커서 장식 제거 후 입구 기준 화면 갱신
 
