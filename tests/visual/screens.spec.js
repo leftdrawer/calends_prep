@@ -3,6 +3,13 @@ import { test, expect } from '@playwright/test';
 const SUPABASE_HOST = 'nfrubhmtyqvecckvzmxi.supabase.co';
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net']);
 const FROZEN_NOW = Date.parse('2026-11-16T03:00:00.000Z');
+const FAKE_SUPABASE_JS = `window.supabase={createClient(){return {
+  auth:{getSession:async()=>({data:{session:sessionStorage.getItem('testRole')?{access_token:'synthetic-family-token'}:null}}),
+    getUser:async()=>({data:{user:sessionStorage.getItem('testRole')?{id:'synthetic-user'}:null}}),
+    signInWithOAuth:async()=>{sessionStorage.setItem('testRole','owner');return {error:null}},
+    signOut:async()=>{sessionStorage.removeItem('testRole');return {error:null}}},
+  rpc:async()=>({data:sessionStorage.getItem('testRole')||'guest',error:null})
+}}};`;
 
 function stamp(fields) {
   return { by: '은호당', at: '2026-10-01T03:00:00.000Z', ...fields };
@@ -26,6 +33,12 @@ const RECORDS = {
     hist: [
       { k: 'shop/g_ssal', from: '없음', to: '홍보살', by: '은호당', at: '2026-10-01T03:00:00.000Z' },
     ],
+  }),
+};
+const PUBLIC_RECORDS = {
+  'sangbogi:cycle:2026-10': JSON.stringify({
+    bought: {}, stock: {}, shop: { g_ssal: { name: '홍보살', gift: true } },
+    list: { g_etc: { items: [{ name: '국화', who: '김보살' }] } },
   }),
 };
 
@@ -54,12 +67,22 @@ async function installApp(page) {
       await route.continue();
       return;
     }
+    if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/@supabase/supabase-js@')) {
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_SUPABASE_JS });
+      return;
+    }
     if (FONT_HOSTS.has(url.hostname)) {
       await route.continue();
       return;
     }
-    if (url.hostname !== SUPABASE_HOST || url.pathname !== '/rest/v1/sangbogi') {
+    if (url.hostname !== SUPABASE_HOST || !['/rest/v1/sangbogi', '/rest/v1/sangbogi_guest'].includes(url.pathname)) {
       await route.abort('blockedbyclient');
+      return;
+    }
+    const publicRead = url.pathname.endsWith('sangbogi_guest');
+    const records = publicRead ? PUBLIC_RECORDS : RECORDS;
+    if (!publicRead && request.headers().authorization === `Bearer ${request.headers().apikey}`) {
+      await route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"private table"}' });
       return;
     }
     if (request.method() === 'GET') {
@@ -67,15 +90,19 @@ async function installApp(page) {
       let rows = [];
       if (key.startsWith('eq.')) {
         const id = key.slice(3);
-        if (RECORDS[id]) rows = [{ value: RECORDS[id] }];
+        if (records[id]) rows = [{ value: records[id] }];
       } else if (key.startsWith('like.')) {
         const prefix = key.slice(5).replace(/\*$/, '');
-        rows = Object.keys(RECORDS).filter((id) => id.startsWith(prefix)).map((id) => ({ key: id }));
+        rows = Object.keys(records).filter((id) => id.startsWith(prefix)).map((id) => ({ key: id }));
       }
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
       return;
     }
     if (request.method() === 'POST') {
+      if (publicRead) {
+        await route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"read only"}' });
+        return;
+      }
       await route.fulfill({ status: 201, contentType: 'application/json', body: '' });
       return;
     }
@@ -124,19 +151,19 @@ test('입구', async ({ page }) => {
   await shoot(page, 'gate.png');
 });
 
-test('암호', async ({ page }) => {
+test('Google 로그인', async ({ page }) => {
   await page.goto('/');
   await page.locator('button[data-name="은호당"]').click();
   await expect(page.locator('#lockpane')).toBeVisible();
   await expect(page.locator('#locktitle')).toHaveText('은호당으로 들어가기');
-  await expect(page.locator('#familycode')).toHaveValue('');
+  await expect(page.locator('#lockverify')).toHaveText(/Google 계정으로 로그인/);
   await shoot(page, 'lock.png');
 });
 
 test('초하루 준비', async ({ page }) => {
   await page.goto('/');
   await page.locator('button[data-name="은호당"]').click();
-  await page.locator('#familycode').fill('102938');
+  await page.locator('#lockverify').click();
   await expect(page.locator('#app')).toBeVisible();
   await expect(page.locator('#mename')).toHaveText('은호당');
   await expect(page.locator('#title')).toContainText('초하루');
@@ -146,10 +173,6 @@ test('초하루 준비', async ({ page }) => {
 
 test('손님 예물', async ({ page }) => {
   await page.goto('/');
-  await page.locator('button[data-name="은호당"]').click();
-  await page.locator('#familycode').fill('102938');
-  await expect(page.locator('#app')).toBeVisible();
-  await page.locator('#changeme').click();
   await page.locator('#othername').fill('김보살');
   await page.locator('#otherbtn').click();
   await expect(page.locator('#guestbadge')).toBeVisible();

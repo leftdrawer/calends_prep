@@ -311,12 +311,25 @@ const REMOTE = {
   table:'sangbogi'
 };
 const HAS_SB = () => !!(REMOTE.url && REMOTE.key);
-const sbHead = () => ({apikey:REMOTE.key, Authorization:'Bearer '+REMOTE.key});
+const authClient = HAS_SB() && window.supabase
+  ? window.supabase.createClient(REMOTE.url,REMOTE.key,{auth:{flowType:'pkce',detectSessionInUrl:true}})
+  : null;
+async function sbHead(family=false){
+  let token=REMOTE.key;
+  if(family){
+    if(!authClient)throw new Error('Google login unavailable');
+    const {data,error}=await authClient.auth.getSession();
+    if(error||!data||!data.session)throw new Error('Family session unavailable');
+    token=data.session.access_token;
+  }
+  return {apikey:REMOTE.key,Authorization:'Bearer '+token};
+}
+const readTable = () => isFamily()?REMOTE.table:'sangbogi_guest';
 
 const store = {
   async get(k){
     if(HAS_SB()){
-      const r=await fetch(REMOTE.url+'/rest/v1/'+REMOTE.table+'?key=eq.'+encodeURIComponent(k)+'&select=value',{headers:sbHead()});
+      const r=await fetch(REMOTE.url+'/rest/v1/'+readTable()+'?key=eq.'+encodeURIComponent(k)+'&select=value',{headers:await sbHead(isFamily())});
       if(!r.ok) throw new Error('get '+r.status);
       const j=await r.json();
       if(!j.length) return null;
@@ -327,9 +340,11 @@ const store = {
   },
   async set(k,v){
     if(HAS_SB()){
+      if(!isFamily())throw new Error('Guest cannot write');
       const post=()=>fetch(REMOTE.url+'/rest/v1/'+REMOTE.table,{method:'POST',
-        headers:Object.assign({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},sbHead()),
+        headers:Object.assign({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},headers),
         body:JSON.stringify({key:k,value:v,updated_at:new Date().toISOString()})});
+      const headers=await sbHead(true);
       const r=await post();
       if(!r.ok) throw new Error('set '+r.status);
       return true;
@@ -339,7 +354,7 @@ const store = {
   },
   async list(prefix){
     if(HAS_SB()){
-      const r=await fetch(REMOTE.url+'/rest/v1/'+REMOTE.table+'?key=like.'+encodeURIComponent(prefix+'*')+'&select=key',{headers:sbHead()});
+      const r=await fetch(REMOTE.url+'/rest/v1/'+readTable()+'?key=like.'+encodeURIComponent(prefix+'*')+'&select=key',{headers:await sbHead(isFamily())});
       if(!r.ok) throw new Error('list '+r.status);
       return {keys:(await r.json()).map(x=>x.key)};
     }
@@ -1858,10 +1873,26 @@ async function loadLog(){
   });
 }
 
-/* ── 이름과 가족 암호 ── */
-const FAMILY_CODES = {'은호당':'102938','어머니':'9394'};
+/* ── 이름과 Google 계정 권한 ── */
 let unlockedRole=null, lockRole=null;
-function askName(){
+async function authorizedFamilyRole(){
+  if(!authClient)return null;
+  const {data:userResult,error:userError}=await authClient.auth.getUser();
+  if(userError||!userResult||!userResult.user)return null;
+  const {data:role,error:roleError}=await authClient.rpc('sangbogi_my_role');
+  if(roleError)return null;
+  return role==='owner'?'은호당':role==='mother'?'어머니':null;
+}
+async function askName(){
+  if(isFamily()){
+    await flush();
+    if(pending.size||flushing){setStatus('저장 대기 중인 기록이 있어 접속을 바꾸지 못했습니다. 저장된 뒤 다시 눌러 주세요.');return;}
+    if(authClient)await authClient.auth.signOut();
+    unlockedRole=null;me=null;
+    try{localStorage.removeItem('sangbogi:me');}catch(err){}
+    window.location.reload();
+    return;
+  }
   clearInterval(poller);
   closeSheet();
   showLock(false);
@@ -1874,7 +1905,7 @@ function askName(){
 async function setName(n,verified=false){
   n=String(n||'').trim(); if(!n)return;
   if(HANDS.includes(n)&&!verified){showLock(n);return;}
-  if(!HANDS.includes(n))unlockedRole=null;
+  unlockedRole=HANDS.includes(n)&&verified?n:null;
   me=n;
   closeSheet();
   try{await store.setMine('sangbogi:me',JSON.stringify({name:HANDS.includes(n)?'':n}));}catch(err){}
@@ -1889,40 +1920,31 @@ function showLock(role){
   lockRole=HANDS.includes(role)?role:null;
   document.querySelector('#gate > .card-in').hidden=!!lockRole;
   document.getElementById('lockpane').hidden=!lockRole;
-  const input=document.getElementById('familycode');
-  input.value='';
   document.getElementById('lockerr').textContent='';
   if(lockRole){
     clearInterval(poller);
-    const digits=lockRole==='은호당'?6:4;
     document.getElementById('gate').hidden=false;
     document.getElementById('app').hidden=true;
     document.getElementById('locktitle').textContent=lockRole+'으로 들어가기';
-    document.getElementById('lockdesc').textContent=digits===6?'암호를 입력해주세요':'네 자리 암호를 입력해 주세요.';
-    input.maxLength=digits;
-    input.placeholder=digits===6?'암호를 입력해주세요':'네 자리 암호';
-    input.focus();
+    document.getElementById('lockverify').focus();
   }
 }
-function verifyFamilyCode(){
+async function loginWithGoogle(){
   if(!lockRole)return;
-  const role=lockRole, input=document.getElementById('familycode');
-  if(input.value!==FAMILY_CODES[role]){
-    document.getElementById('lockerr').textContent='암호가 맞지 않습니다. 다시 입력해 주세요.';
-    input.value='';input.focus();return;
+  const errorBox=document.getElementById('lockerr');
+  if(!authClient){errorBox.textContent='Google 로그인 기능을 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.';return;}
+  try{
+    sessionStorage.setItem('sangbogi:requested-role',lockRole);
+    const {error}=await authClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+    if(error)throw error;
+    // 정상 OAuth는 다른 페이지로 이동합니다. 합성 테스트는 즉시 세션을 돌려줍니다.
+    const role=await authorizedFamilyRole();
+    if(role){showLock(false);await setName(role,true);}
+  }catch(err){
+    errorBox.textContent='Google 로그인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.';
   }
-  unlockedRole=role;
-  showLock(false);
-  setName(role,true);
 }
-document.getElementById('lockverify').onclick=verifyFamilyCode;
-document.getElementById('familycode').addEventListener('keydown',e=>{if(e.key==='Enter')verifyFamilyCode();});
-/* 암호를 역할별 자릿수만큼 채우면 들어가기를 누르지 않아도 바로 확인합니다. */
-document.getElementById('familycode').addEventListener('input',e=>{
-  if(!lockRole)return;
-  const need=FAMILY_CODES[lockRole]?FAMILY_CODES[lockRole].length:0;
-  if(need&&e.target.value.length>=need)verifyFamilyCode();
-});
+document.getElementById('lockverify').onclick=loginWithGoogle;
 document.getElementById('lockback').onclick=()=>showLock(false);
 document.querySelectorAll('.who button').forEach(b=>b.onclick=()=>showLock(b.dataset.name));
 document.getElementById('otherbtn').onclick=()=>setName(document.getElementById('othername').value);
@@ -1979,8 +2001,23 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>flush());
 (async function init(){
-  // 예전 이메일 인증 토큰은 사용하지 않습니다. 가족 암호는 기억하지 않습니다.
   try{localStorage.removeItem('sangbogi:owner_session');}catch(err){}
+  const role=await authorizedFamilyRole();
+  if(role){
+    try{sessionStorage.removeItem('sangbogi:requested-role');}catch(err){}
+    return setName(role,true);
+  }
+  if(authClient){
+    const {data}=await authClient.auth.getSession();
+    if(data&&data.session){
+      await authClient.auth.signOut();
+      let requested='은호당';
+      try{requested=sessionStorage.getItem('sangbogi:requested-role')||requested;}catch(err){}
+      askName();showLock(requested);
+      document.getElementById('lockerr').textContent='이 Google 계정에는 준비 기록 권한이 없습니다.';
+      return;
+    }
+  }
   try{
     const r=await store.getMine('sangbogi:me');
     const v=r?JSON.parse(r.value):null;

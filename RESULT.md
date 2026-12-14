@@ -1,5 +1,15 @@
 # 현재 단계 결과
 
+- 날짜: 2026-12-14 KST
+- 작업자: Codex / GPT-6
+- 이 단계에서 한 일: 가족 Google 로그인 및 서버 역할 조회, 손님 전용 자료 경로를 코드에 구현했다. 운영 데이터 전환을 위한 Supabase 1·2단계 SQL을 작성했다. 기존 가족 PIN은 코드에서 제거했다.
+- 산출 파일: `index.html`, `app.js`, `supabase/001_prepare_access.sql`, `supabase/002_lock_private_records.sql`, `tests/browser_test.py`, `tests/theme_toggle_test.py`, `tests/visual/`, `README.md`, `AGENTS.md`, `.kiro/steering/tech.md`, `docs/domain-sangbogi.md`, `docs/HISTORY.md`, `CHANGELOG.md`.
+- 검증: 합성 브라우저 전체 회귀 58개, 테마 4개, Windows 임시 기준 시각 10개 통과. Linux 기준 이미지는 CI 확인 전이다. 운영 Supabase에서 원본 테이블의 익명 전체 허용 정책, Google 제공자 비활성화, 테이블 컬럼 구조를 읽기 전용으로 확인했다. SQL은 운영에서 실행하지 않아 RLS 결과는 미검증이다.
+- 다음 단계: Google OAuth 제공자·리디렉션 설정, 계정 역할 등록, 준비 SQL 실행, 새 사이트 배포 및 가족·손님 운영 검증 뒤 최종 SQL로 익명 원본 접근 차단.
+- 막힌 점: 운영 Google OAuth 자격 증명이 아직 없다. Supabase SQL Editor 입력은 브라우저 정책 우회로 자동 승인 검토가 거부해 실행하지 않았다. 이 문서 시점에는 운영 데이터 접근 정책과 사이트 배포를 변경하지 않았다.
+
+---
+
 - 날짜: 2026-12-04 KST
 - 작업자: Codex
 - 한 일: 커서 전용 EunhoFX 연결 제거. 사용자 폰·태블릿 우선 선호를 DESIGN.md에 기록.
