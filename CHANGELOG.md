@@ -5,7 +5,8 @@
 ## 2026-12-14 — 가족 Google 로그인·손님 자료 분리 준비
 
 - 사용자 지시: 은호당·어머니는 각각 Google 계정으로 로그인하고 손님은 예물과 지난 기여만 본다. 공개 가족 PIN을 제거하고 Supabase 원본/손님 조회를 분리했다. 서버 RLS·손님 자료 준비 SQL과 익명 원본 차단 SQL을 단계별로 작성했다.
-- 운영 Google OAuth와 SQL 전환은 아직 적용하지 않았다. 원본 운영 정책은 현재 익명 읽기·쓰기 상태다. 합성 브라우저 58개, 테마 4개, 로컬 Windows 시각 10개 통과. 시각 검사 포트가 PhoneBox와 충돌해 전용 포트로 바꿨다. Linux CI 기준은 브랜치 동기화 후 확인한다. 관련: `app.js`, `index.html`, `supabase/`, `tests/`, `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6.
+- 운영 Google OAuth와 SQL 전환은 아직 적용하지 않았다. 원본 운영 정책은 현재 익명 읽기·쓰기 상태다. 합성 브라우저 58개, 테마 4개, 로컬 Windows 시각 10개 통과. 시각 검사 포트가 PhoneBox와 충돌해 전용 포트로 바꿨다. Linux CI 8/10 통과 후 의도적으로 바뀐 Google 로그인 화면의 실제 CI 이미지 2장을 확인해 기준을 갱신했다. 재검사 대기. 관련: `app.js`, `index.html`, `supabase/`, `tests/`, `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6.
+- 동기화: 초기 커밋 `1daa605` 작업 브랜치 push 성공, 검토용 초안 PR #14 작성. Linux 기준 이미지 보정분은 후속 커밋으로 push한다.
 
 
 ## 2026-12-04 — 커서 장식 제거 후 입구 기준 화면 갱신
