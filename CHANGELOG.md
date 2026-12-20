@@ -4,7 +4,7 @@
 
 ## 2026-12-20 — 운영 접근 상태 재확인과 인계 순서 정정
 
-- Daybreak 발견과 초안 PR #14는 계속 열려 있다. 운영 대시보드에서 Google 제공자 비활성화, 허용 리디렉션 주소 없음, 원본 `sangbogi`의 `anon` `ALL` 정책을 재확인했다. 어머니 실제 로그인은 나중에 해도 익명 접근 차단을 미루지 않도록 README와 최종 SQL 주석을 정정했다. 관련: `README.md`, `supabase/002_lock_private_records.sql`, `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6. 운영 DB·배포는 변경하지 않았다.
+- Daybreak 발견과 초안 PR #14는 계속 열려 있다. 운영 대시보드에서 Google 제공자 비활성화, 허용 리디렉션 주소 없음, 원본 `sangbogi`의 `anon` `ALL` 정책을 재확인했다. 어머니 실제 로그인은 나중에 해도 익명 접근 차단을 미루지 않도록 README와 최종 SQL 주석을 정정했다. 관련: `README.md`, `supabase/002_lock_private_records.sql`, `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6. 커밋 `c212b28`을 초안 PR 브랜치에 push했다. 운영 DB·배포는 변경하지 않았다.
 
 ## 2026-12-14 — 어머니 Google 계정 확인
 
