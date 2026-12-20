@@ -329,10 +329,15 @@ const readTable = () => isFamily()?REMOTE.table:'sangbogi_guest';
 const store = {
   async get(k){
     if(HAS_SB()){
-      const r=await fetch(REMOTE.url+'/rest/v1/'+readTable()+'?key=eq.'+encodeURIComponent(k)+'&select=value',{headers:await sbHead(isFamily())});
+      const r=await fetch(REMOTE.url+'/rest/v1/'+readTable()+'?key=eq.'+encodeURIComponent(k)+'&select=value',{
+        headers:await sbHead(isFamily()),signal:globalThis.AbortSignal?.timeout?.(12000)
+      });
       if(!r.ok) throw new Error('get '+r.status);
       const j=await r.json();
+      // 정상 응답의 빈 배열만 아직 기록이 없는 경우입니다.
+      if(!Array.isArray(j)||j.length>1) throw new Error('Invalid record response');
       if(!j.length) return null;
+      if(j[0]?.value==null) throw new Error('Missing record value');
       return {value: typeof j[0].value==='string' ? j[0].value : JSON.stringify(j[0].value)};
     }
     if(window.storage) return await window.storage.get(k,true);
@@ -510,6 +515,22 @@ function writeCycle(mutate,targetKey,options){
   scheduleFlush();
 }
 function scheduleFlush(ms){clearTimeout(flushTimer);flushTimer=setTimeout(flush, ms||400);}
+function parseStoredCycle(row){
+  if(row===null) return null;
+  const data=JSON.parse(row.value);
+  const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  if(!isRecord(data)) throw new Error('Invalid cycle');
+  // 구형 기록은 일부 항목이 없습니다. 들어 있는 항목만 병합 가능한지 확인합니다.
+  const fields=emptyCycle();
+  for(const [field,values] of Object.entries(data)){
+    if(!Object.hasOwn(fields,field)) throw new Error('Unknown cycle field');
+    if(field==='hist' ? !Array.isArray(values)||!values.every(isRecord)
+                     : !isRecord(values)||!Object.values(values).every(isRecord)){
+      throw new Error('Invalid cycle entries');
+    }
+  }
+  return data;
+}
 async function flush(){
   if(flushing||!pending.size) return;
   const editing=CYCLE_INPUTS.get(document.activeElement);
@@ -517,8 +538,14 @@ async function flush(){
   flushing=true;
   try{
     for(const key of [...pending]){
-      let remote=null;
-      try{const r=await store.get(key); if(r) remote=JSON.parse(r.value);}catch(e){}
+      let remote;
+      try{
+        remote=parseStoredCycle(await store.get(key));
+      }catch{
+        // 읽지 못한 상은 그대로 대기시키고 다른 달·명절의 저장은 계속합니다.
+        setStatus('아직 올리지 못했습니다. 기존 기록을 확인할 수 없어 다시 시도합니다. 이 화면을 열어 두세요.');
+        continue;
+      }
       const active=CYCLE_INPUTS.get(document.activeElement);
       if(active&&active.composing)continue;
       finishTextHistory(key);

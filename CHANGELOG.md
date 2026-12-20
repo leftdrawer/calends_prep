@@ -2,6 +2,14 @@
 
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
+## 2026-12-20 — 상차림 검증 브랜치 원격 동기화
+
+- Codex가 저장 보호 커밋 `be6860b`을 원격에 푸시하고 PR #16을 열었다. 로컬 검증 결과와 제약은 `RESULT.md`, `docs/HISTORY.md`에 있다.
+
+## 2026-12-20 — 기존 준비 기록을 읽지 못했을 때 덮어쓰기 방지
+
+- Codex가 초하루·명절 기록을 확인할 수 없는 경우 저장을 보류하고 재조회 후 변경을 합치도록 고쳤다. 다른 달의 정상 저장은 계속된다. 관련 파일은 `app.js`, `tests/browser_test.py`, `docs/domain-sangbogi.md`, `docs/HISTORY.md`, `RESULT.md`다. 합성 브라우저 61개 및 달력·행사 검사 통과. 검증 브랜치에서 동기화를 진행한다.
+
 ## 2026-12-20 — Google 가족 로그인 운영 반영과 익명 원본 차단
 
 - PR #14를 main에 병합하고 GitHub Pages 배포 및 기능·화면 CI 성공을 확인했다. Supabase 준비 SQL·역할 등록·OAuth/URL 설정 후 최종 SQL로 원본 `sangbogi`의 익명 전체 허용 정책을 제거했다. 공개 anon 키 원본 조회·PATCH는 HTTP 401, 손님용 자료 조회는 HTTP 200이며 운영 손님 화면과 본인 Google 로그인은 정상이다.
