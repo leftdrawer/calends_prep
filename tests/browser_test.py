@@ -136,6 +136,7 @@ class Fixture:
         self.auth_requests = []
         self.unexpected = []
         self.fail_writes = False
+        self.read_overrides = {}
 
     def route(self, route):
         request = route.request
@@ -170,6 +171,10 @@ class Fixture:
                        if public else self.records)
             if match.startswith("eq."):
                 key = match[3:]
+                if key in self.read_overrides:
+                    status, body = self.read_overrides[key]
+                    route.fulfill(status=status, content_type="application/json", body=json.dumps(body))
+                    return
                 rows = [{"value": records[key]}] if key in records else []
             elif match.startswith("like."):
                 prefix = match[5:].rstrip("*")
@@ -767,6 +772,94 @@ class BrowserRegression(unittest.TestCase):
                 expect(page.locator("#eventnav [aria-selected=true]")).to_contain_text("날짜 미정")
                 self.assertIsNone(page.evaluate("substituteFor(LUNAR[idx])"))
                 self.assertEqual(fixture.writes, [])
+
+    def test_prepare_read_failure_holds_edit_and_retries_with_fresh_family_data(self):
+        key = "sangbogi:cycle:2026-09"
+        page, fixture = self.open_page()
+        self.login(page)
+        self.select_month(page, 9)
+        # Another device added a note after we opened this month.
+        remote = {"memo": {"kong": stamp(text="다른 기기의 메모")}}
+        fixture.records[key] = json.dumps(remote)
+        fixture.read_overrides[key] = (503, {"message": "synthetic read failure"})
+        page.locator("#fixed .row").first.get_by_role("button", name="직접 찜", exact=True).click()
+        page.evaluate("flush()")
+        self.assertEqual(len(fixture.writes), 0)
+        self.assertEqual(json.loads(fixture.records[key]), remote)
+        self.assertTrue(page.evaluate("pending.has(keyNow())"))
+        expect(page.locator("#fixed .tick").first).to_have_attribute("aria-checked", "true")
+        expect(page.locator("#status")).to_contain_text("아직 올리지 못했습니다")
+        del fixture.read_overrides[key]
+        self.wait_saved(page)  # the automatic retry must fetch a new copy
+        self.assertEqual(len(fixture.writes), 1)
+        saved = json.loads(fixture.records[key])
+        self.assertTrue(saved["bought"]["baek"]["on"])
+        self.assertEqual(saved["memo"], remote["memo"])
+
+    def test_prepare_read_deadline_releases_queue_without_posting(self):
+        page, fixture = self.open_page()
+        self.login(page)
+        self.select_month(page, 9)
+        # Resolve only when the read deadline fires, without waiting in real time.
+        page.evaluate("""async () => {
+          const fetchOriginal = window.fetch, timeoutOriginal = AbortSignal.timeout;
+          AbortSignal.timeout = () => timeoutOriginal(10);
+          window.fetch = (url, opts) => {
+            if (!url.includes('key=eq.' + encodeURIComponent(keyNow())) || !opts.signal)
+              return fetchOriginal(url, opts);
+            return new Promise((resolve, reject) => {
+              if (opts.signal.aborted) reject(opts.signal.reason);
+              else opts.signal.addEventListener('abort', () => reject(opts.signal.reason));
+            });
+          };
+          try {
+            writeCycle(c => { c.memo.kong = stamp({text:'시간 초과'}); });
+            await flush();
+          } finally {
+            window.fetch = fetchOriginal;
+            AbortSignal.timeout = timeoutOriginal;
+          }
+        }""")
+        self.assertEqual(len(fixture.writes), 0)
+        self.assertTrue(page.evaluate("pending.has(keyNow()) && !flushing"))
+        page.evaluate("flush()")
+        self.wait_saved(page)
+        self.assertEqual(len(fixture.writes), 1)
+
+    def test_prepare_rejects_broken_reads_without_blocking_a_new_month(self):
+        key = "sangbogi:cycle:2026-09"
+        other = "sangbogi:cycle:2026-10"
+        page, fixture = self.open_page()
+        self.login(page)
+        self.select_month(page, 9)
+        broken_reads = [
+            {}, [{}], [{"value": "{"}], [{"value": "null"}], [{"value": "[]"}],
+            [{"value": {"bought": []}}], [{"value": {"hist": {}}}],
+            [{"value": {"error": "incomplete record"}}], [{"value": {"memo": {"kong": 1}}}],
+            [{"value": {"hist": [None]}}], [{"value": "{}"}, {"value": "{}"}],
+        ]
+        for response in broken_reads:
+            with self.subTest(response=response):
+                fixture.read_overrides[key] = (200, response)
+                page.evaluate("""async () => {
+                  writeCycle(c => { c.memo.kong = stamp({text:'초안'}); });
+                  await flush();
+                }""")
+                self.assertFalse(any(w["key"] == key for w in fixture.writes))
+                self.assertTrue(page.evaluate("pending.has(keyNow())"))
+        # A valid empty result for a different month allows creating that row.
+        self.select_month(page, 10)
+        page.evaluate("""async () => {
+          writeCycle(c => { c.bought.baek = stamp({on:true}); });
+          await flush();
+        }""")
+        self.assertEqual([w["key"] for w in fixture.writes], [other])
+        self.assertTrue(json.loads(fixture.records[other])["bought"]["baek"]["on"])
+        self.assertEqual(page.evaluate("[...pending]"), [key])
+        del fixture.read_overrides[key]
+        page.evaluate("flush()")
+        self.wait_saved(page)
+        self.assertEqual(json.loads(fixture.records[key])["memo"]["kong"]["text"], "초안")
 
     def test_failed_prepare_save_retains_pending_changes_until_retry(self):
         page, fixture = self.open_page()
