@@ -1,5 +1,25 @@
 # 현재 단계 결과
 
+- 날짜: 2026-12-20 KST
+- 작업자: Codex / GPT-6
+- 이 단계에서 한 일: Daybreak 발견·초안 PR #14 및 운영 Google 제공자·리디렉션·`sangbogi` RLS 상태를 재확인했다. 어머니 로그인 검증을 기다리느라 익명 접근 차단을 미루지 않도록 인계 문구를 정정했다.
+- 산출 파일: `README.md`, `supabase/002_lock_private_records.sql`, `docs/HISTORY.md`, `CHANGELOG.md`, `RESULT.md`; 비공개 인계 문서는 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`.
+- 검증: Google 제공자 DISABLED, 허용 리디렉션 주소 없음, 원본 테이블 `anon` `ALL` 정책을 운영 대시보드에서 확인. SQL 동작은 바꾸지 않았고 실데이터에도 손대지 않았다. 정정 내용은 커밋 `c212b28`로 초안 PR 브랜치에 push했다.
+- 다음 단계: 계정 소유자가 Google OAuth 자격 증명과 운영 SQL 준비 단계를 적용한 뒤, 정확한 리디렉션 주소·게스트 자료·본인 로그인을 확인하고 최종 SQL로 익명 원본 접근을 차단한다. 어머니 실제 로그인은 이후 확인한다.
+- 막힌 점: 자동 승인 심사가 OAuth·SQL 선행 설정 전의 리디렉션 허용 주소 저장을 거절했다. 주소는 추가되지 않았다. 잠시 바꾼 기본 Site URL은 기존 값으로 복원·재확인했다.
+
+---
+
+- 날짜: 2026-12-14 KST
+- 작업자: Codex / GPT-6
+- 이 단계에서 한 일: 가족 Google 로그인 및 서버 역할 조회, 손님 전용 자료 경로를 코드에 구현했다. 운영 데이터 전환을 위한 Supabase 1·2단계 SQL을 작성했다. 기존 가족 PIN은 코드에서 제거했다.
+- 산출 파일: `index.html`, `app.js`, `supabase/001_prepare_access.sql`, `supabase/002_lock_private_records.sql`, `tests/browser_test.py`, `tests/theme_toggle_test.py`, `tests/visual/`, `README.md`, `AGENTS.md`, `.kiro/steering/tech.md`, `docs/domain-sangbogi.md`, `docs/HISTORY.md`, `CHANGELOG.md`.
+- 검증: 합성 브라우저 전체 회귀 58개, 테마 4개, Windows 임시 기준 시각 10개 통과. 첫 Linux CI에서 기존 화면 8개 통과, 새 로그인 화면 2개 차이 발생. CI 실제 이미지를 직접 확인하고 Linux 기준을 갱신한 뒤 후속 CI 10/10 통과. 운영 Supabase에서 원본 테이블의 익명 전체 허용 정책, Google 제공자 비활성화, 테이블 컬럼 구조를 읽기 전용으로 확인했다. SQL은 운영에서 실행하지 않아 RLS 결과는 미검증이다.
+- 다음 단계: Google OAuth 제공자·리디렉션 설정, 준비 SQL 실행, 확인된 두 계정 역할 등록, 새 사이트 배포 및 손님·본인 운영 검증 뒤 최종 SQL로 익명 원본 접근 차단. 계정 주소와 역할 등록 SQL은 공개 저장소 밖 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`에 있다. 어머니 로그인 검증은 나중에 가능하며 익명 차단을 그때까지 미루지 않는다.
+- 막힌 점: 운영 Google OAuth 자격 증명이 아직 없다. Supabase SQL Editor 입력은 브라우저 정책 우회로 자동 승인 검토가 거부해 실행하지 않았다. 이 문서 시점에는 운영 데이터 접근 정책과 사이트 배포를 변경하지 않았다.
+
+---
+
 - 날짜: 2026-12-04 KST
 - 작업자: Codex
 - 한 일: 커서 전용 EunhoFX 연결 제거. 사용자 폰·태블릿 우선 선호를 DESIGN.md에 기록.

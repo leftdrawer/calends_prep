@@ -26,6 +26,48 @@ SUPABASE_HOST = "nfrubhmtyqvecckvzmxi.supabase.co"
 PRIVATE_ITEM = "가족구매내역_TEST_ONLY"
 PRIVATE_SHOP = "가족구입처_TEST_ONLY"
 
+FAKE_SUPABASE_JS = """window.supabase={createClient(){return {
+  auth:{
+    getSession:async()=>({data:{session:sessionStorage.getItem('testRole')?{access_token:'synthetic-family-token'}:null}}),
+    getUser:async()=>({data:{user:sessionStorage.getItem('testRole')?{id:'synthetic-user'}:null}}),
+    signInWithOAuth:async({provider})=>{window.testOAuthProvider=provider;
+      const requested=document.querySelector('#locktitle').textContent;
+      sessionStorage.setItem('testRole',requested.startsWith('어머니')?'mother':'owner');
+      return {error:null};},
+    signOut:async()=>{sessionStorage.removeItem('testRole');return {error:null}}
+  },
+  rpc:async()=>({data:sessionStorage.getItem('testRole')||'guest',error:null})
+}}};"""
+
+
+def guest_snapshot(value):
+    source = json.loads(value) if isinstance(value, str) else value
+    result = {"bought": {}, "stock": {}, "shop": {}, "list": {}}
+    for item_id in ("g_ssal", "dambae", "g_sweets", "g_sul"):
+        bought = source.get("bought", {}).get(item_id, {})
+        shop = source.get("shop", {}).get(item_id, {})
+        if bought.get("on"):
+            result["bought"][item_id] = {"on": True, "by": bought.get("by")}
+        if bought.get("on") or (shop.get("gift") and shop.get("name")):
+            result["shop"][item_id] = {"name": shop.get("name"), "gift": True}
+    for item_id, stock in source.get("stock", {}).items():
+        if stock.get("state") == "gift":
+            result["stock"][item_id] = {"state": "gift"}
+            result["shop"][item_id] = {"name": source.get("shop", {}).get(item_id, {}).get("name")}
+    for item_id, record in source.get("list", {}).items():
+        items = record.get("items", [])
+        if item_id == "g_etc":
+            safe = [{"name": item if isinstance(item, str) else item.get("name", ""),
+                     "who": "" if isinstance(item, str) else item.get("who", "")}
+                    for item in items if (item if isinstance(item, str) else item.get("name", ""))]
+        else:
+            safe = [{"name": item.get("name", ""), "src": item.get("src", "")}
+                    for item in items if isinstance(item, dict) and item.get("name")
+                    and item.get("src", "").startswith("gift:")]
+        if safe:
+            result["list"][item_id] = {"items": safe}
+    return json.dumps(result, ensure_ascii=False)
+
 
 def stamp(**fields):
     return {"by": "은호당", "at": "2026-10-01T03:00:00.000Z", **fields}
@@ -101,6 +143,9 @@ class Fixture:
         if url.hostname in ("127.0.0.1", "localhost") or url.scheme in ("blob", "data"):
             route.continue_()
             return
+        if url.hostname == "cdn.jsdelivr.net" and "/@supabase/supabase-js@" in url.path:
+            route.fulfill(status=200, content_type="application/javascript", body=FAKE_SUPABASE_JS)
+            return
         if url.hostname != SUPABASE_HOST:
             # Web fonts are optional; abort them deterministically in these tests.
             route.abort("blockedbyclient")
@@ -109,24 +154,34 @@ class Fixture:
             self.auth_requests.append((request.method, url.path))
             route.abort("blockedbyclient")
             return
-        if url.path != "/rest/v1/sangbogi":
+        if url.path not in ("/rest/v1/sangbogi", "/rest/v1/sangbogi_guest"):
             self.unexpected.append((request.method, url.path))
             route.abort("blockedbyclient")
+            return
+        public = url.path.endswith("sangbogi_guest")
+        if not public and request.headers.get("authorization") == "Bearer " + request.headers.get("apikey", ""):
+            route.fulfill(status=403, content_type="application/json", body='{"message":"private table"}')
             return
         if request.method == "GET":
             query = parse_qs(url.query)
             match = query.get("key", [""])[0]
+            records = ({key: guest_snapshot(value) for key, value in self.records.items()
+                        if key.startswith(("sangbogi:cycle:", "sangbogi:event:"))}
+                       if public else self.records)
             if match.startswith("eq."):
                 key = match[3:]
-                rows = [{"value": self.records[key]}] if key in self.records else []
+                rows = [{"value": records[key]}] if key in records else []
             elif match.startswith("like."):
                 prefix = match[5:].rstrip("*")
-                rows = [{"key": key} for key in self.records if key.startswith(prefix)]
+                rows = [{"key": key} for key in records if key.startswith(prefix)]
             else:
                 self.unexpected.append((request.method, url.path + "?" + url.query))
                 rows = []
             route.fulfill(status=200, content_type="application/json", body=json.dumps(rows))
         elif request.method == "POST":
+            if public:
+                route.fulfill(status=403, content_type="application/json", body='{"message":"read only"}')
+                return
             if self.fail_writes:
                 route.fulfill(status=503, content_type="application/json", body='{"message":"synthetic offline"}')
                 return
@@ -170,7 +225,7 @@ class BrowserRegression(unittest.TestCase):
             context.close()
         self.assertEqual(self.page_errors, [], "Unexpected JavaScript errors")
         for fixture in self.fixtures:
-            self.assertEqual(fixture.auth_requests, [], "PIN login must not send email/auth API requests")
+            self.assertEqual(fixture.auth_requests, [], "Synthetic Google login must stay in the test fixture")
             self.assertEqual(fixture.unexpected, [], "Unexpected Supabase request")
 
     def open_page(self, records=None, width=1440, height=1000, storage=None):
@@ -187,11 +242,15 @@ class BrowserRegression(unittest.TestCase):
         return page, fixture
 
     def login(self, page, name="은호당"):
+        if page.locator("#app").is_visible():
+            if page.locator("#mename").inner_text() == name:
+                return
+            page.evaluate("async () => { await authClient.auth.signOut(); sessionStorage.removeItem('testRole'); localStorage.removeItem('sangbogi:me'); }")
+            page.reload(wait_until="domcontentloaded")
         expect(page.locator("#gate")).to_be_visible()
         page.locator(f'button[data-name="{name}"]').click()
         expect(page.locator("#lockpane")).to_be_visible()
-        # 암호를 역할별 자릿수만큼 채우면 들어가기 버튼 없이 자동으로 입장한다.
-        page.locator("#familycode").fill("102938" if name == "은호당" else "9394")
+        page.locator("#lockverify").click()
         expect(page.locator("#app")).to_be_visible()
         expect(page.locator("#mename")).to_have_text(name)
         page.wait_for_function("document.querySelector('#title').textContent !== '불러오는 중'")
@@ -217,24 +276,29 @@ class BrowserRegression(unittest.TestCase):
         dimensions = page.evaluate("({width: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth})")
         self.assertLessEqual(max(dimensions["document"], dimensions["body"]), dimensions["width"])
 
-    def test_family_pins_reject_wrong_codes_and_never_send_email(self):
-        for name, wrong in (("은호당", "9394"), ("어머니", "102938")):
+    def test_guest_never_requests_private_table(self):
+        page, _ = self.open_page({"sangbogi:cycle:2026-09": legacy_cycle()})
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
+        self.guest(page)
+        self.select_month(page, 9)
+        page.wait_for_function("document.querySelector('#gifts').textContent.includes('홍보살')")
+        self.assertTrue(any("/rest/v1/sangbogi_guest?" in url for url in requests))
+        self.assertFalse(any("/rest/v1/sangbogi?" in url for url in requests))
+
+    def test_family_roles_use_google_without_public_pin(self):
+        for name in ("은호당", "어머니"):
             with self.subTest(role=name):
                 page, fixture = self.open_page()
                 page.locator(f'button[data-name="{name}"]').click()
-                code = page.locator("#familycode")
-                expect(code).to_have_attribute("type", "password")
-                code.fill(wrong)
                 page.locator("#lockverify").click()
-                expect(page.locator("#app")).to_be_hidden()
-                expect(page.locator("#lockerr")).not_to_be_empty()
-                self.assertEqual(fixture.writes, [])
-                code.fill("102938" if name == "은호당" else "9394")
-                code.press("Enter")
                 expect(page.locator("#app")).to_be_visible()
                 expect(page.locator("#mename")).to_have_text(name)
+                self.assertEqual(page.evaluate("window.testOAuthProvider"), "google")
+                self.assertEqual(page.locator("#familycode").count(), 0)
+                self.assertEqual(fixture.writes, [])
 
-    def test_reserved_guest_names_and_saved_names_require_pin(self):
+    def test_reserved_guest_names_and_saved_names_require_google(self):
         for name in ("은호당", "어머니"):
             with self.subTest(role=name):
                 page, fixture = self.open_page()
@@ -308,13 +372,10 @@ class BrowserRegression(unittest.TestCase):
         self.assertFalse(page.evaluate("cycle.bought.baek.on"))
         signature = page.get_by_role("link", name="은호당 · 첫 화면으로 돌아가기", exact=True)
         signature.click()
-        expect(page.locator("#gate")).to_be_visible()
-        expect(page.locator("#app")).to_be_hidden()
-        expect(page.locator("#othername")).to_be_focused()
-        self.assertEqual(page.evaluate("scrollY"), 0)
+        expect(page.locator("#status")).to_contain_text("저장 대기 중인 기록")
+        expect(page.locator("#app")).to_be_visible()
         self.assertEqual(page.evaluate("pending.size"), 1)
         self.assertFalse(page.evaluate("cycle.bought.baek.on"))
-        page.locator("#gatecancel").click()
         expect(page.locator("#fixed .tick").first).to_have_attribute("aria-checked", "false")
         fixture.fail_writes = False
         page.evaluate("flush()")
@@ -322,16 +383,14 @@ class BrowserRegression(unittest.TestCase):
         saved = fixture.records[key]
         self.assertFalse(json.loads(saved)["bought"]["baek"]["on"])
         self.assertGreater(len(json.loads(saved)["hist"]), len(legacy_cycle()["hist"]))
-        signature.focus()
-        signature.press("Enter")
+        signature.click()
         expect(page.locator("#gate")).to_be_visible()
         expect(page.locator("#othername")).to_be_focused()
         page.locator('button[data-name="은호당"]').click()
         expect(page.locator("#lockpane")).to_be_visible()
-        expect(page.locator("#familycode")).to_be_empty()
+        self.assertEqual(page.locator("#familycode").count(), 0)
         expect(page.locator("#app")).to_be_hidden()
-        page.locator("#familycode").fill("102938")
-        page.locator("#familycode").press("Enter")
+        page.locator("#lockverify").click()
         expect(page.locator("#app")).to_be_visible()
         self.select_month(page, 9)
         expect(page.locator("#fixed .tick").first).to_have_attribute("aria-checked", "false")
@@ -670,7 +729,7 @@ class BrowserRegression(unittest.TestCase):
         expect(page.locator("#status")).to_contain_text("이 음력 달 안에서")
         self.assertEqual(fixture.writes, [])
 
-    def test_open_mother_and_guest_refresh_date_and_approval_from_other_device(self):
+    def test_mother_refreshes_private_calendar_while_guest_cannot_read_it(self):
         for role in ("어머니", "손님"):
             with self.subTest(role=role):
                 page, fixture = self.open_page({
@@ -682,7 +741,10 @@ class BrowserRegression(unittest.TestCase):
                     self.guest(page)
                 self.select_month(page, 10)
                 page.locator('#eventnav [data-event="seongju"]').click()
-                expect(page.locator("#chips")).to_contain_text("11월 11일")
+                if role == "어머니":
+                    expect(page.locator("#chips")).to_contain_text("11월 11일")
+                else:
+                    expect(page.locator("#chips")).to_contain_text("날짜를 정해주세요")
                 fixture.records["sangbogi:picked"] = json.dumps({
                     "2026-10|성주맞이 고사": "2026-11-13",
                 })
@@ -692,6 +754,11 @@ class BrowserRegression(unittest.TestCase):
                 })
                 # Both the 12-second poll and tab visibility resume use this path.
                 page.evaluate("loadCycle(true)")
+                if role == "손님":
+                    expect(page.locator("#chips")).to_contain_text("날짜를 정해주세요")
+                    self.assertIsNone(page.evaluate("substituteFor(LUNAR[idx])"))
+                    self.assertEqual(fixture.writes, [])
+                    continue
                 expect(page.locator("#chips")).to_contain_text("11월 13일")
                 expect(page.locator("#notice")).to_contain_text("은호당의 승인")
                 self.assertEqual(page.evaluate("substituteFor(LUNAR[idx]).date"), "2026-11-13")
@@ -1066,7 +1133,7 @@ class BrowserRegression(unittest.TestCase):
                 expect(page.locator("#othername")).to_be_visible()
                 self.assert_no_overflow(page)
                 page.locator('button[data-name="어머니"]').click()
-                expect(page.locator("#familycode")).to_be_visible()
+                expect(page.locator("#lockverify")).to_be_visible()
                 self.assert_no_overflow(page)
                 page.locator("#lockback").click()
                 self.login(page)
