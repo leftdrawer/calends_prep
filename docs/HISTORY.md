@@ -1,5 +1,12 @@
 # 작업 이력 (HISTORY)
 
+## 2026-12-20 — 운영 접근 상태 재확인과 전환 순서 정정
+
+- Daybreak 발견 `acf_674f4af0fe3d1c68664f9fd283a172c3`은 열린 상태이고 PR #14도 초안이다. Supabase 운영 대시보드에서 Google 로그인 제공자가 꺼져 있고 허용 리디렉션 주소가 없으며, 원본 `sangbogi`에 `anon` 대상 `ALL` 정책이 남은 것을 읽기 전용으로 확인했다.
+- 사용자 지시와 달리 README와 최종 SQL 주석이 어머니 계정의 실제 로그인 확인까지 익명 접근 차단을 기다리도록 읽힐 수 있어 정정했다. 손님 공개 자료와 본인 Google 로그인 확인 뒤 익명 원본 접근을 막고, 어머니 실제 로그인은 나중에 검증한다. SQL 동작은 바꾸지 않았다.
+- 허용 리디렉션 주소 저장은 자동 승인 심사가 OAuth·SQL 선행 설정 전 보안 설정 변경이라는 이유로 거절했다. 주소는 추가되지 않았다. 일시적으로 바꾼 기본 Site URL은 원래의 `http://localhost:3000`으로 복원하고 새로고침 후 확인했다. 운영 데이터 정책·Google 제공자·사이트 배포는 바꾸지 않았다.
+- 관련: `README.md`, `supabase/002_lock_private_records.sql`, `RESULT.md`, 비공개 인계 문서 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`. 작업자: Codex / GPT-6.
+
 ## 2026-12-14 — 어머니 계정 확인과 운영 인계
 
 - 사용자가 어머니 Google 계정을 알려 주고 실제 로그인은 나중에 가능하다고 확인했다. 계정 주소와 역할 등록 SQL은 공개 저장소 바깥 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`에 보관했다.

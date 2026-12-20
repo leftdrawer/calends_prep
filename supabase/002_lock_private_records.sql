@@ -1,5 +1,6 @@
--- Run only after Google login, guest projection and both family accounts
--- have passed live checks. This is the final access cutover.
+-- Run after the guest projection and the owner's Google login have passed
+-- live checks. The mother's account can be tested later; do not postpone
+-- blocking anonymous base-table access while waiting for that login.
 begin;
 drop policy if exists "sangbogi open" on public.sangbogi;
 revoke all on public.sangbogi from public, anon, authenticated;

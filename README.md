@@ -45,7 +45,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 데이터는 `app.js`의 기존 `REMOTE` 설정이 가리키는 Supabase `sangbogi` 테이블에 저장합니다.
 `REMOTE`에는 브라우저 공개용 anon 키가 있으며 별도 비밀정보가 필요하지 않습니다. 손님 조회는 `sangbogi_guest`의 예물·기여 정보만 사용하고, 원본 `sangbogi`는 Google 세션과 서버 RLS로 제한합니다.
 
-보안 전환 순서: `supabase/001_prepare_access.sql`로 게스트 공개 자료·가족 정책을 먼저 준비하고, 운영 DB의 `sangbogi_access`에 두 계정을 각각 `owner`·`mother`로 등록합니다. Supabase Google OAuth 제공자와 리디렉션 URL을 설정한 뒤 새 클라이언트를 배포해 손님 표시와 두 계정의 로그인을 확인합니다. 마지막으로 `supabase/002_lock_private_records.sql`을 적용하고 익명 원본 읽기·쓰기 거부를 직접 확인합니다. 기존 기록을 삭제하거나 키를 바꾸지 않습니다. 계정 이메일은 저장소에 넣지 않습니다.
+보안 전환 순서: `supabase/001_prepare_access.sql`로 게스트 공개 자료·가족 정책을 먼저 준비하고, 운영 DB의 `sangbogi_access`에 두 계정을 각각 `owner`·`mother`로 등록합니다. Supabase Google OAuth 제공자와 리디렉션 URL을 설정한 뒤 새 클라이언트를 배포해 손님 표시와 본인 Google 로그인을 확인합니다. 이어 `supabase/002_lock_private_records.sql`을 적용하고 익명 원본 읽기·쓰기 거부를 직접 확인합니다. 어머니 계정의 실제 로그인·수정 검증은 나중에 하되, 그때까지 익명 차단을 미루지 않습니다. 기존 기록을 삭제하거나 키를 바꾸지 않습니다. 계정 이메일은 저장소에 넣지 않습니다.
 
 - 기존 `sangbogi:cycle:<연>-<월>` 기록은 모두 초하루 소유로 유지합니다.
 - 과거 중양 화면에서 작성한 2026년 9월 기록도 같은 키로 **구월 초하루**에서 이어집니다.

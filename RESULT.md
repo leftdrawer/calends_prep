@@ -1,5 +1,15 @@
 # 현재 단계 결과
 
+- 날짜: 2026-12-20 KST
+- 작업자: Codex / GPT-6
+- 이 단계에서 한 일: Daybreak 발견·초안 PR #14 및 운영 Google 제공자·리디렉션·`sangbogi` RLS 상태를 재확인했다. 어머니 로그인 검증을 기다리느라 익명 접근 차단을 미루지 않도록 인계 문구를 정정했다.
+- 산출 파일: `README.md`, `supabase/002_lock_private_records.sql`, `docs/HISTORY.md`, `CHANGELOG.md`, `RESULT.md`; 비공개 인계 문서는 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`.
+- 검증: Google 제공자 DISABLED, 허용 리디렉션 주소 없음, 원본 테이블 `anon` `ALL` 정책을 운영 대시보드에서 확인. SQL 동작은 바꾸지 않았고 실데이터에도 손대지 않았다.
+- 다음 단계: 계정 소유자가 Google OAuth 자격 증명과 운영 SQL 준비 단계를 적용한 뒤, 정확한 리디렉션 주소·게스트 자료·본인 로그인을 확인하고 최종 SQL로 익명 원본 접근을 차단한다. 어머니 실제 로그인은 이후 확인한다.
+- 막힌 점: 자동 승인 심사가 OAuth·SQL 선행 설정 전의 리디렉션 허용 주소 저장을 거절했다. 주소는 추가되지 않았다. 잠시 바꾼 기본 Site URL은 기존 값으로 복원·재확인했다.
+
+---
+
 - 날짜: 2026-12-14 KST
 - 작업자: Codex / GPT-6
 - 이 단계에서 한 일: 가족 Google 로그인 및 서버 역할 조회, 손님 전용 자료 경로를 코드에 구현했다. 운영 데이터 전환을 위한 Supabase 1·2단계 SQL을 작성했다. 기존 가족 PIN은 코드에서 제거했다.
