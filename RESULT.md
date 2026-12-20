@@ -1,5 +1,14 @@
 # 현재 단계 결과
 
+## 2026-12-20 KST — 운영 접근 전환 적용·검증
+
+- 작업자: Codex / GPT-6. 사용자가 Google OAuth 제공자 자격 증명, 준비 SQL, 두 가족 계정 역할 등록을 적용했다. Codex가 Site/Redirect URL을 확인하고 PR #14를 main에 병합, 배포 뒤 최종 익명 원본 차단 SQL을 실행했다.
+- 운영 근거: GitHub Pages 배포 성공, main 기능·화면 CI 성공. Supabase 원본의 anon ALL 정책 제거 확인. 공개 anon 키로 원본 SELECT·PATCH HTTP 401, 손님 자료 SELECT HTTP 200. 차단 후 손님 예물·기여와 본인 Google 로그인·가족 준비 화면을 확인했다. 실데이터는 수정하지 않았다.
+- Daybreak 발견 `acf_674f4af0fe3d1c68664f9fd283a172c3` 상태 fixed 확인. 산출: PR #14, `docs/HISTORY.md`, `CHANGELOG.md`, 비공개 인계 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`.
+- 다음 확인: 어머니 Google 로그인과 준비 기록 수정, 본인 저장 동작은 사용 가능한 테스트 기록이 있을 때 검증한다. 운영 익명 원본 접근 차단은 적용됐다. 문서 브랜치 동기화 결과는 새 이력 항목에 기록한다.
+
+---
+
 - 날짜: 2026-12-20 KST
 - 작업자: Codex / GPT-6
 - 이 단계에서 한 일: Daybreak 발견·초안 PR #14 및 운영 Google 제공자·리디렉션·`sangbogi` RLS 상태를 재확인했다. 어머니 로그인 검증을 기다리느라 익명 접근 차단을 미루지 않도록 인계 문구를 정정했다.

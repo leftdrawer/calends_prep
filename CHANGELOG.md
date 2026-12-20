@@ -2,6 +2,11 @@
 
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
+## 2026-12-20 — Google 가족 로그인 운영 반영과 익명 원본 차단
+
+- PR #14를 main에 병합하고 GitHub Pages 배포 및 기능·화면 CI 성공을 확인했다. Supabase 준비 SQL·역할 등록·OAuth/URL 설정 후 최종 SQL로 원본 `sangbogi`의 익명 전체 허용 정책을 제거했다. 공개 anon 키 원본 조회·PATCH는 HTTP 401, 손님용 자료 조회는 HTTP 200이며 운영 손님 화면과 본인 Google 로그인은 정상이다.
+- Daybreak 발견 `acf_674f4af0fe3d1c68664f9fd283a172c3`을 검증 근거와 함께 fixed로 전환했다. 어머니의 실제 로그인·수정과 본인 실데이터 쓰기는 미검증이다. 계정 주소와 상세 인계는 공개 저장소 밖 `C:\AI Projects\CALENDS-ACCESS-CUTOVER-PRIVATE-2026-12-14.md`에만 둔다. 관련: `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6. 문서 변경은 별도 브랜치에서 동기화 예정.
+
 ## 2026-12-20 — 운영 접근 상태 재확인과 인계 순서 정정
 
 - Daybreak 발견과 초안 PR #14는 계속 열려 있다. 운영 대시보드에서 Google 제공자 비활성화, 허용 리디렉션 주소 없음, 원본 `sangbogi`의 `anon` `ALL` 정책을 재확인했다. 어머니 실제 로그인은 나중에 해도 익명 접근 차단을 미루지 않도록 README와 최종 SQL 주석을 정정했다. 관련: `README.md`, `supabase/002_lock_private_records.sql`, `docs/HISTORY.md`, `RESULT.md`. 작업자: Codex / GPT-6. 커밋 `c212b28`을 초안 PR 브랜치에 push했다. 운영 DB·배포는 변경하지 않았다.
