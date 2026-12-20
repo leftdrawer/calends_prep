@@ -1,5 +1,12 @@
 # 작업 이력 (HISTORY)
 
+## 2026-12-20 — 운영 접근 전환 적용 및 검증
+
+- 사용자와 Codex가 운영 순서대로 Google OAuth 클라이언트/제공자 저장, 준비 SQL, 두 가족 계정 역할 등록, 정확한 Site/Redirect URL 설정을 진행했다. PR #14를 main에 병합했고 GitHub Pages 배포와 main 기능·화면 CI가 모두 성공했다. Codex가 최종 SQL을 운영 Supabase SQL Editor에서 실행해 원본 `sangbogi`의 익명 ALL 정책을 제거했다. 기존 실데이터는 수정하지 않았다.
+- SQL 실행 결과는 각각 `Success. No rows returned`였다. 운영 Policies 화면에는 원본 테이블의 authenticated 가족 read/insert/update 정책만 남고, `sangbogi_guest`의 손님용 SELECT 정책은 유지됐다.
+- 최종 차단 뒤 운영 사이트에서 손님 예물·지난 기여가 표시됐고 본인 Google 로그인으로 가족 준비 화면이 표시됐다. 공개 anon 키로 REST 원본 SELECT 및 존재하지 않는 임의 키 PATCH는 HTTP 401, 손님 자료 SELECT는 HTTP 200이었다. 실기록은 수정하지 않았다.
+- Daybreak 발견 `acf_674f4af0fe3d1c68664f9fd283a172c3`을 위 근거로 fixed로 전환했다. 어머니 실제 Google 로그인·수정과 본인 실데이터 저장은 아직 시험하지 않았다. 상세 계정 정보는 공개 저장소 밖 비공개 인계 문서에만 보관한다. 작업자: Codex / GPT-6.
+
 ## 2026-12-20 — 운영 접근 상태 재확인과 전환 순서 정정
 
 - Daybreak 발견 `acf_674f4af0fe3d1c68664f9fd283a172c3`은 열린 상태이고 PR #14도 초안이다. Supabase 운영 대시보드에서 Google 로그인 제공자가 꺼져 있고 허용 리디렉션 주소가 없으며, 원본 `sangbogi`에 `anon` 대상 `ALL` 정책이 남은 것을 읽기 전용으로 확인했다.
