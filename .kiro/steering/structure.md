@@ -2,7 +2,7 @@
 
 ## 파일
 
-- `index.html`: 로그인과 가족 암호 입력, 달·행사 탭, 가족 준비/공개 예물 영역, 기록판
+- `index.html`: 이름 입력과 가족 Google 로그인, 달·행사 탭, 가족 준비/공개 예물 영역, 기록판
 - `styles.css`: 로그인, PC 두 열·모바일 한 열, 행사 승인, 준비 항목과 기록판 스타일. 색·글자·반경·여백은 Astryx Stone 토큰을 쓰고, 44px·포커스·동작 줄이기는 보조로 둡니다. 라이트·다크는 `light-dark()`와 `prefers-color-scheme`으로 기기 설정을 따른다. 위 막대는 서명과 접속 바꾸기가 한 줄이고, 서명은 `margin-right:auto`로 왼쪽에 둔다.
 - `vendor/astryx-theme-stone-0.7.16.css`, `vendor/astryx-theme-stone-fonts.css`, `vendor/astryx-theme-stone-LICENSE.txt`: 고정한 Stone 테마, 패키지 글꼴 기록, MIT 라이선스. 화면은 Figtree·Montserrat를 HTML에서 직접 불러온다.
 - `previews/duskdot/`: 지정한 원본의 로컬 HTML·모듈·이미지 복사본. 운영 화면은 이 복사본을 불러오지 않습니다.
@@ -46,9 +46,7 @@
 
 ## 로그인과 화면
 
-- `initWordmarks`: 가로·세로 PNG 두 파일의 로드와 방향을 확인한 뒤 `<picture>`에 모바일 원본을 연결. 파일 미확보 시 기존 로고 유지
-
-- `FAMILY_CODES`, `showLock`, `verifyFamilyCode`: 가족 PIN 확인
+- `showLock`, `loginWithGoogle`, `authorizedFamilyRole`: 가족 로그인 화면, Google 로그인, 계정 권한 확인
 - `isFamily`, `canWrite`: 은호당과 어머니의 준비 권한
 - `isAdmin`: 은호당 전용 대체 승인·택일·초기화 권한
 - `renderHead`, `renderEventNav`, `renderEventPlan`: 날짜와 행사·대체 상태

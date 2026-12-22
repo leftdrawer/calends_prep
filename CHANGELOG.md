@@ -2,6 +2,11 @@
 
 > 규칙: 상위 `C:\AI Projects\AGENTS.md`. 최신 항목이 위. 이 파일은 요약이고, 자세한 기록(지시·변경·검증·남은 사항)은 이 폴더 `AGENTS.md` 규칙대로 `docs/HISTORY.md`에 있다. 작업할 때 둘 다 갱신한다.
 
+## 2026-12-22 — 지침 문서의 로그인 설명을 Google 로그인으로 바로잡음
+
+- `.kiro/steering/product.md`와 `structure.md`가 가족 암호 로그인과 코드에 없는 함수 세 개를 설명하고 있어 현재 코드에 맞게 고쳤다. 사용자가 프롬프트 감사 결과를 승인했다. 앱 코드와 데이터는 바꾸지 않았다. 자세한 기록은 `docs/HISTORY.md`.
+- 작업자: Claude Code / Opus 5.6
+
 ## 2026-12-20 — 상차림 검증 브랜치 원격 동기화
 
 - Codex가 저장 보호 커밋 `be6860b`을 원격에 푸시하고 PR #16을 열었다. 로컬 검증 결과와 제약은 `RESULT.md`, `docs/HISTORY.md`에 있다.
