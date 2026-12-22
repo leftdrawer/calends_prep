@@ -1,5 +1,12 @@
 # 작업 이력 (HISTORY)
 
+## 2026-12-22 — CLAUDE.md에서 쓰지 않는 색상표 제거
+
+- 변경: `CLAUDE.md`의 "이전 블루-그레이 팔레트 → 토큰 매핑" 절(25줄)을 지웠다.
+- 이유: 표 스스로 "현재 미적용", "새 UI에 재사용하지 않는다"고 적은 과거 기록인데 작업할 때마다 읽혔다. 사용자가 프롬프트 점검의 수정안 20을 승인했다. 지운 표는 커밋 `3f80535`까지의 git 기록에 있다.
+- 검증: 그 절에 섞여 있던 현재 규칙(`jibang.html` 설정 패널은 Stone 토큰, 그림 바탕 `#eee5d1` 유지)이 `structure.md`와 `jibang.html` 주석에도 있는 것을 확인했다. 문서만 바꿨으므로 브라우저 검사는 돌리지 않았다.
+- 작업자: Claude Code / Opus 5.6
+
 ## 2026-12-22 — 지침 문서의 로그인 설명을 현재 코드에 맞춤
 
 - 변경: `product.md`의 은호당·어머니 역할 설명을 지정된 Google 계정 로그인으로 고치고, 화면 잠금 설명을 "브라우저 PIN과 이메일 OTP는 쓰지 않는다"로 바꿨다. `structure.md`에서 `initWordmarks`, `FAMILY_CODES`, `verifyFamilyCode` 설명을 빼고 `showLock`, `loginWithGoogle`, `authorizedFamilyRole`을 적었다.
