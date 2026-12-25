@@ -27,7 +27,7 @@
 ### 1. 스타일
 - styles.refero.design (실제 서비스 2천 곳의 색, 글꼴, 간격을 AI용 DESIGN 파일로 정리한 곳)이나 github.com/VoltAgent/awesome-design-md (브랜드 74곳 모음)에서 제품 성격에 맞는 DESIGN 파일(.md)을 고른다.
 - 고른 파일은 프로젝트 루트에 넣고, 프로젝트 CLAUDE.md에서 @로 불러온다.
-- 그다음부터 색, 글꼴, 간격은 그 파일을 따른다.
+- 색, 글꼴, 간격은 Astryx Stone과 `DESIGN.md`가 먼저다. 고른 파일은 거기서 정하지 않은 부분에만 쓴다.
 
 ### 2. 컴포넌트
 - 21st.dev부터 본다. 21st.dev MCP가 연결돼 있으면 바로 불러 쓴다.
@@ -38,7 +38,7 @@
 - kinetics.colorion.co에서 효과에 맞는 프롬프트나 React 코드를 가져온다. 튕기는 정도는 조절 가능하다.
 
 ### 4. 마무리
-- 다 만들었는데 어색하면 impeccable.style의 polish로 다듬고, 과하면 distill로 덜어낸다. 설치는 /plugin marketplace add pbakaus/impeccable.
+- 다 만들었는데 어색하면 설치된 `impeccable` 스킬의 polish로 다듬고, 과하면 distill로 덜어낸다.
 
 ### 지킬 것
 - 프로젝트에 이미 있는 디자인 시스템과 컴포넌트가 먼저다. 바깥 자료는 아직 정해지지 않은 부분만 채운다.
