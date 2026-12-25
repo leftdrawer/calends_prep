@@ -1905,16 +1905,18 @@ let unlockedRole=null, lockRole=null;
 async function authorizedFamilyRole(){
   if(!authClient)return null;
   const {data:userResult,error:userError}=await authClient.auth.getUser();
+  // 통신 실패는 권한 없음과 다릅니다. 확인하지 못한 채 로그아웃하지 않도록 위로 알립니다.
+  if(userError&&userError.name==='AuthRetryableFetchError')throw userError;
   if(userError||!userResult||!userResult.user)return null;
   const {data:role,error:roleError}=await authClient.rpc('sangbogi_my_role');
-  if(roleError)return null;
+  if(roleError)throw roleError;
   return role==='owner'?'은호당':role==='mother'?'어머니':null;
 }
 async function askName(){
   if(isFamily()){
     await flush();
     if(pending.size||flushing){setStatus('저장 대기 중인 기록이 있어 접속을 바꾸지 못했습니다. 저장된 뒤 다시 눌러 주세요.');return;}
-    if(authClient)await authClient.auth.signOut();
+    if(authClient)await authClient.auth.signOut({scope:'local'});   /* 다른 기기의 접속은 그대로 둡니다 */
     unlockedRole=null;me=null;
     try{localStorage.removeItem('sangbogi:me');}catch(err){}
     window.location.reload();
@@ -2029,7 +2031,15 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>flush());
 (async function init(){
   try{localStorage.removeItem('sangbogi:owner_session');}catch(err){}
-  const role=await authorizedFamilyRole();
+  let requested='은호당';
+  try{requested=sessionStorage.getItem('sangbogi:requested-role')||requested;}catch(err){}
+  let role;
+  try{role=await authorizedFamilyRole();}
+  catch(err){
+    askName();showLock(requested);
+    document.getElementById('lockerr').textContent='연결이 고르지 않아 권한을 확인하지 못했습니다. 로그인은 그대로이니 잠시 뒤 새로고침해 주세요.';
+    return;
+  }
   if(role){
     try{sessionStorage.removeItem('sangbogi:requested-role');}catch(err){}
     return setName(role,true);
@@ -2037,9 +2047,7 @@ window.addEventListener('pagehide',()=>flush());
   if(authClient){
     const {data}=await authClient.auth.getSession();
     if(data&&data.session){
-      await authClient.auth.signOut();
-      let requested='은호당';
-      try{requested=sessionStorage.getItem('sangbogi:requested-role')||requested;}catch(err){}
+      await authClient.auth.signOut({scope:'local'});
       askName();showLock(requested);
       document.getElementById('lockerr').textContent='이 Google 계정에는 준비 기록 권한이 없습니다.';
       return;

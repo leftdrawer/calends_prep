@@ -16,7 +16,7 @@
 - 우선순위: Supabase → 호스트 `window.storage` → 브라우저 `localStorage`.
 - `sangbogi`는 key-value 형태이며 `value`는 JSON 문자열입니다.
 - 기존 월 기록 `sangbogi:cycle:<월>`은 초하루 데이터입니다. 명절은 `sangbogi:event:<월>:<id>`, 대체 승인은 `sangbogi:calendar:<월>`로 나눕니다.
-- 가족은 Google OAuth로 로그인하고, Supabase의 `sangbogi_access`와 RLS가 원본 읽기·쓰기를 판단합니다. 은호당만 `picked`와 `calendar` 키를 수정할 수 있습니다.
+- 가족은 Google OAuth로 로그인하고, Supabase의 `sangbogi_access`와 RLS가 원본 읽기·쓰기를 판단합니다. 은호당만 `picked`와 `calendar` 키를 수정할 수 있습니다. 통신 오류로 권한을 확인하지 못하면 로그인을 유지하고 다시 시도하라고 안내합니다. 로그아웃은 `scope:'local'`이라 다른 기기의 접속은 남습니다.
 - 손님은 `sangbogi_guest` 공개용 자료만 읽습니다. 원본의 준비·구매·메모·승인·변경 이력은 반환하지 않습니다. 손님에게는 원본 테이블 쓰기 권한이 없습니다.
 - 전환은 `supabase/001_prepare_access.sql` → 가족 로그인·새 클라이언트 확인 → `supabase/002_lock_private_records.sql` 순서로 수행했습니다. 002는 2026-12-20에 운영에 실행했고, 그 뒤 공개 키로 원본을 읽거나 고치면 401로 거절됩니다.
 - 목록·메모·직접 입력한 출처와 성함은 입력 즉시 해당 상의 로컬 기록에 반영합니다. 저장은 기존 400ms 묶음 처리를 사용하고, 저장 중 추가 수정은 다음 저장까지 유지합니다.
