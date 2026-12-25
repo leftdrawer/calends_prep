@@ -29,14 +29,19 @@ PRIVATE_SHOP = "가족구입처_TEST_ONLY"
 FAKE_SUPABASE_JS = """window.supabase={createClient(){return {
   auth:{
     getSession:async()=>({data:{session:sessionStorage.getItem('testRole')?{access_token:'synthetic-family-token'}:null}}),
-    getUser:async()=>({data:{user:sessionStorage.getItem('testRole')?{id:'synthetic-user'}:null}}),
+    getUser:async()=>sessionStorage.getItem('testAuthFailure')==='getUser'
+      ?{data:{user:null},error:{name:'AuthRetryableFetchError',status:0}}
+      :{data:{user:sessionStorage.getItem('testRole')?{id:'synthetic-user'}:null}},
     signInWithOAuth:async({provider})=>{window.testOAuthProvider=provider;
       const requested=document.querySelector('#locktitle').textContent;
       sessionStorage.setItem('testRole',requested.startsWith('어머니')?'mother':'owner');
       return {error:null};},
-    signOut:async()=>{sessionStorage.removeItem('testRole');return {error:null}}
+    signOut:async options=>{sessionStorage.setItem('testSignOutScope',options?.scope||'global');
+      sessionStorage.removeItem('testRole');return {error:null}}
   },
-  rpc:async()=>({data:sessionStorage.getItem('testRole')||'guest',error:null})
+  rpc:async()=>sessionStorage.getItem('testAuthFailure')==='rpc'
+    ?{data:null,error:{message:'TypeError: Failed to fetch'}}
+    :{data:sessionStorage.getItem('testRole')||'guest',error:null}
 }}};"""
 
 
@@ -302,6 +307,32 @@ class BrowserRegression(unittest.TestCase):
                 self.assertEqual(page.evaluate("window.testOAuthProvider"), "google")
                 self.assertEqual(page.locator("#familycode").count(), 0)
                 self.assertEqual(fixture.writes, [])
+
+    def test_failed_role_check_keeps_the_session(self):
+        for failure in ("getUser", "rpc"):
+            with self.subTest(failure=failure):
+                page, fixture = self.open_page()
+                self.login(page)
+                page.evaluate("failure => sessionStorage.setItem('testAuthFailure', failure)", failure)
+                page.reload(wait_until="domcontentloaded")
+                expect(page.locator("#lockerr")).to_contain_text("권한을 확인하지 못했습니다")
+                expect(page.locator("#app")).to_be_hidden()
+                self.assertEqual(page.evaluate("sessionStorage.getItem('testRole')"), "owner")
+                page.evaluate("sessionStorage.removeItem('testAuthFailure')")
+                page.reload(wait_until="domcontentloaded")
+                expect(page.locator("#mename")).to_have_text("은호당")
+                self.assertEqual(fixture.writes, [])
+
+    def test_sign_out_only_leaves_this_device(self):
+        page, _ = self.open_page()
+        self.login(page)
+        page.locator("#changeme").click()
+        expect(page.locator("#gate")).to_be_visible()
+        self.assertEqual(page.evaluate("sessionStorage.getItem('testSignOutScope')"), "local")
+        page.evaluate("sessionStorage.removeItem('testSignOutScope'); sessionStorage.setItem('testRole', 'guest')")
+        page.reload(wait_until="domcontentloaded")
+        expect(page.locator("#lockerr")).to_contain_text("권한이 없습니다")
+        self.assertEqual(page.evaluate("sessionStorage.getItem('testSignOutScope')"), "local")
 
     def test_reserved_guest_names_and_saved_names_require_google(self):
         for name in ("은호당", "어머니"):
